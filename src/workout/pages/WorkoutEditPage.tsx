@@ -10,6 +10,7 @@ import {
 } from "../library/index.js";
 import { newWorkoutId, Workout, type WorkoutId } from "../models/index.js";
 import { WorkoutEditorSetIndicators } from "./WorkoutEditorSetIndicators.js";
+import { SHELL_NAV_CHEVRON_ICON } from "../../app/shellNavIcon.js";
 import {
   clipInclinePercentDraftInput,
   clipSpeedKmhDraftInput,
@@ -26,10 +27,6 @@ export const WorkoutEditPageModes = {
 
 export type WorkoutEditPageMode =
   (typeof WorkoutEditPageModes)[keyof typeof WorkoutEditPageModes];
-
-const EDITOR_BACK_ICON = "←";
-const NAV_PREVIOUS_ICON = "➤";
-const NAV_NEXT_ICON = "➤";
 
 type WorkoutEditPageProps = {
   mode: WorkoutEditPageMode;
@@ -106,7 +103,7 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
           to="/plan"
           aria-label="Back to planning"
         >
-          {EDITOR_BACK_ICON}
+          {SHELL_NAV_CHEVRON_ICON}
         </Link>
       </div>
     );
@@ -272,7 +269,7 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
             to="/plan"
             aria-label="Back to planning"
           >
-            {EDITOR_BACK_ICON}
+            {SHELL_NAV_CHEVRON_ICON}
           </Link>
           <label className="workout-editor__title-field">
             <span className="workout-editor__field-hint workout-editor__field-hint--workout">
@@ -307,7 +304,7 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
               setActiveSetIndex((index) => Math.max(0, index - 1));
             }}
           >
-            {NAV_PREVIOUS_ICON}
+            {SHELL_NAV_CHEVRON_ICON}
           </button>
           <button
             type="button"
@@ -330,7 +327,7 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
               );
             }}
           >
-            {NAV_NEXT_ICON}
+            {SHELL_NAV_CHEVRON_ICON}
           </button>
         </div>
         <div className="workout-editor__actions">

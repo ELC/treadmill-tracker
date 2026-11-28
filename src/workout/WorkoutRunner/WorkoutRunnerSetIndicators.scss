@@ -68,10 +68,11 @@
 
   &__legend {
     flex-shrink: 0;
-    font-size: var(--font-size-label);
-    font-weight: 600;
+    font-family: var(--font-family-metric);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: var(--line-height-display);
     color: var(--color-text-muted);
     text-align: center;
     translate: 0 var(--offset-workout-set-indicators-legend-y);

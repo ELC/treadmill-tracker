@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { SHELL_NAV_CHEVRON_ICON } from "../../app/shellNavIcon.js";
 import type { WorkoutSessionActions } from "../hooks/index.js";
 import type { WorkoutSessionSnapshot } from "../models/index.js";
 
@@ -23,7 +24,7 @@ export function WorkoutRunnerNextButton({
       disabled={disabled}
       onClick={actions.goToNextSet}
     >
-      ➤
+      {SHELL_NAV_CHEVRON_ICON}
     </button>
   );
 }

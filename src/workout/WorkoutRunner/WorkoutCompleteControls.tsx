@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { SHELL_NAV_CHEVRON_ICON } from "../../app/shellNavIcon.js";
 import type { WorkoutSessionActions } from "../hooks/index.js";
 
 type WorkoutCompleteControlsProps = {
@@ -18,7 +19,7 @@ export function WorkoutCompleteControls({
         aria-label="Back"
         onClick={actions.backFromCompletion}
       >
-        ➤
+        {SHELL_NAV_CHEVRON_ICON}
       </button>
       <span
         className="workout-runner__control-spacer"

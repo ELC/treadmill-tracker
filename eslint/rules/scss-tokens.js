@@ -29,6 +29,9 @@ const ALLOWED_KEYWORDS = new Set([
 const UNIT_PATTERN =
   /^-?\d*\.?\d+(?:rem|px|em|vw|vh|vi|vb|dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|ch|ex|cm|mm|in|pt|pc)$/iu;
 
+const RAW_COLOR_FN = /^\s*(?:hsla?|rgba?)\(/iu;
+const UNITLESS_TYPO_PROPS = new Set(["font-weight", "line-height"]);
+
 function locFromNode(node, sourceCode) {
   if (node.source?.start) {
     return {
@@ -117,7 +120,18 @@ export const scssTokensRule = {
       magicLength:
         'Magic value "{{value}}" is not allowed. Use a design token var(--*).',
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          allowFiles: {
+            type: "array",
+            items: { type: "string" },
+          },
+        },
+        additionalProperties: false,
+      },
+    ],
   },
   create(context) {
     const filename = context.filename;
@@ -125,6 +139,16 @@ export const scssTokensRule = {
       return {};
     }
     if (isTokenDefinitionFile(filename)) {
+      return {};
+    }
+
+    const allowFiles = context.options[0]?.allowFiles;
+    const normalized = filename.replaceAll("\\", "/");
+    if (
+      Array.isArray(allowFiles) &&
+      allowFiles.length > 0 &&
+      allowFiles.some((entry) => normalized.endsWith(entry.replaceAll("\\", "/")))
+    ) {
       return {};
     }
 
@@ -142,6 +166,25 @@ export const scssTokensRule = {
         }
 
         root.walkDecls((decl) => {
+          if (RAW_COLOR_FN.test(decl.value)) {
+            context.report({
+              node,
+              loc: locFromNode(decl, context.sourceCode),
+              messageId: "magicColor",
+              data: { value: decl.value.trim() },
+            });
+          }
+          if (UNITLESS_TYPO_PROPS.has(decl.prop)) {
+            const trimmed = decl.value.trim();
+            if (/^-?\d*\.?\d+$/u.test(trimmed)) {
+              context.report({
+                node,
+                loc: locFromNode(decl, context.sourceCode),
+                messageId: "magicLength",
+                data: { value: trimmed },
+              });
+            }
+          }
           const parsed = valueParser(decl.value);
           walkValueNodes(parsed.nodes, (value, kind) => {
             context.report({

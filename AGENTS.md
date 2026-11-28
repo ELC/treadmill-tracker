@@ -58,12 +58,31 @@ scratch (e.g. new clone), not after every commit.
 
 - **Single source of truth:** `src/styles/tokens.scss` defines `:root` custom
   properties (`--color-*`, `--space-*`, `--size-*`, `--font-*`, etc.). Raw
-  numbers, lengths, and hex colors live **only** in that file (and partials it
-  owns).
+  numbers, lengths, and HSL components live **only** in that file (and partials
+  it owns).
+- **Colors:** `hsl(var(--hue-*) var(--sat-*) var(--l-*))` on semantic
+  `--color-*` tokens. Dark-theme lightness is stored as `--l-dark-*`; light
+  theme sets `--l-*: calc(100% - var(--l-dark-*))` for every step (accent
+  included). Text tiers: `--color-text`, `--color-text-muted`,
+  `--color-text-subtle`, `--color-text-disabled`. Text on accent uses
+  `--color-accent-text` (dark glyph in dark theme; inverts mechanically).
+- **Type:** shared steps `--font-size-sm` through `--font-size-2xl` plus
+  `--font-size-display` (countdown only). Weights:
+  `--font-weight-regular|semibold|bold`. Line heights include
+  `--line-height-stack` for the first line of label/value stacks (stack
+  `gap: var(--space-0)`).
+- **Fonts:** UI copy uses `--font-family-base` (`system-ui`); numeric
+  displays (timers, speed, incline, stats) use `--font-family-metric`
+  (JetBrains Mono, weight 600 via `jetbrains-mono-font.scss`) plus
+  `font-variant-numeric: tabular-nums`.
 - **Everywhere else** (component `.scss`, `global.scss`): use
-  **`var(--token-name)`** only—no magic numbers or ad hoc hex/rgb.
+  **`var(--token-name)`** only—no magic numbers or ad hoc hex/rgb/hsl.
 - Add new tokens in `tokens.scss` when you need a new value; reference them from
   components.
+- **Run screen rhythm:** optional φ spacing (`--space-phi-sm` … `--space-phi-xl`,
+  `--ratio-phi`) adapted from [LiftKit](https://github.com/chainlift/liftkit)
+  proportions—not the LiftKit npm/React package. Use for runner gaps and panel
+  offsets; keep the main `--space-*` scale elsewhere.
 
 ```scss
 // tokens.scss — define once
@@ -175,7 +194,9 @@ root** `.block` selector; all structure nests under it with `&__` / `&--`.
 | `treadmill-tracker/scss-style-import` | `*.{ts,tsx}` | `.scss` imports only |
 | `treadmill-tracker/scss-bem` | `**/*.scss` except `src/styles/**` and `src/index.scss` | Root `.block` + `&` BEM nesting; pseudo-classes/elements and attribute selectors on nested `&` |
 | `treadmill-tracker/scss-layout` | `**/*.scss` except `src/index.scss` | No flex / `@media` / `@container`; grid + template on component roots and `body` |
-| `treadmill-tracker/scss-tokens` | Component `**/*.scss` (not `src/styles/**`) | No magic numbers/colors; use `var(--*)` tokens |
+| `treadmill-tracker/scss-tokens` | Component `**/*.scss` (not `src/styles/**`) | No magic numbers/colors; use `var(--*)` tokens; no raw `hsl()`/`rgb()`; tokenized `font-weight` / `line-height` |
+| `treadmill-tracker/scss-color-format` | `src/styles/tokens.scss` | Colors via `hsl()`, `var()`, `calc()`, or `color-mix()` only |
+| `treadmill-tracker/scss-type-scale` | Component `**/*.scss` (not `src/styles/**`) | `font-size` / `font-weight` / `line-height` / `font-family` use type tokens |
 | `treadmill-tracker/playwright-test-id-locators` | `**/tests/**/*.ts` | No `locator()`; use `getByTestId` |
 
 When adding a new convention, add or extend a rule under `eslint/rules/`, wire

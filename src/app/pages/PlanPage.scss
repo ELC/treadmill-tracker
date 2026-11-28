@@ -22,13 +22,14 @@
     justify-self: start;
     align-self: center;
     z-index: 1;
-    min-inline-size: var(--size-touch-target);
-    min-block-size: var(--size-touch-target);
-    font-size: var(--font-size-start-back);
-    font-weight: var(--font-weight-bold);
+    min-inline-size: var(--size-shell-back-target);
+    min-block-size: var(--size-shell-back-target);
+    font-size: var(--font-size-back);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-display);
     color: var(--color-accent);
     text-decoration: none;
+    scale: -1 1;
   }
 
   &__title {
@@ -40,9 +41,9 @@
     justify-self: center;
     inline-size: var(--size-full-percent);
     margin: var(--space-0);
-    font-size: var(--font-size-workout-plan-title);
+    font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-tight);
+    line-height: var(--line-height-heading);
     color: var(--color-text);
     text-align: center;
   }
@@ -59,8 +60,8 @@
     border: var(--border-width-divider) solid var(--color-border);
     border-radius: var(--radius-control);
     background: var(--color-accent);
-    font-size: var(--font-size-label);
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
     color: var(--color-accent-text);
     text-align: center;
     text-decoration: none;
@@ -72,7 +73,7 @@
 
   &__empty {
     margin: var(--space-0);
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-base);
     color: var(--color-text-muted);
     text-align: center;

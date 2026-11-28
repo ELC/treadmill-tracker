@@ -24,7 +24,7 @@ export function UpcomingSetPanel({
     >
       <div className="set-panel__upcoming-head">
         <p className="set-panel__upcoming-lead" aria-hidden={!hasUpcoming}>
-          <span className="set-panel__heading">Next</span>
+          <span className="set-panel__heading">Next:</span>
           <span
             className="set-panel__upcoming-name"
             data-testid="set-panel-upcoming-name"

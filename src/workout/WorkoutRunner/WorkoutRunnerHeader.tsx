@@ -20,6 +20,12 @@ export function WorkoutRunnerHeader({
 
   return (
     <header className="workout-runner__header">
+      <h1
+        className="workout-runner__title"
+        data-testid="workout-runner-title"
+      >
+        {workout.name}
+      </h1>
       <p
         className="workout-runner__session-active"
         data-testid="workout-runner-session-elapsed"
@@ -31,12 +37,6 @@ export function WorkoutRunnerHeader({
           {sessionElapsedText}
         </span>
       </p>
-      <h1
-        className="workout-runner__title"
-        data-testid="workout-runner-title"
-      >
-        {workout.name}
-      </h1>
     </header>
   );
 }

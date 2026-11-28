@@ -3,11 +3,10 @@ import { Link } from "react-router-dom";
 
 import "./StartPage.scss";
 
+import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
 import { WorkoutStartListItem } from "./WorkoutStartListItem.js";
 import { startWorkoutOptions } from "../../workout/library/startWorkoutOptions.js";
 import { useWorkoutLibrary } from "../../workout/library/WorkoutLibraryContext.js";
-
-const START_BACK_ICON = "←";
 
 export function StartPage(): ReactElement {
   const { savedWorkouts, revision } = useWorkoutLibrary();
@@ -23,7 +22,7 @@ export function StartPage(): ReactElement {
       to="/"
       aria-label="Back to home"
     >
-      {START_BACK_ICON}
+      {SHELL_NAV_CHEVRON_ICON}
     </Link>
   );
 

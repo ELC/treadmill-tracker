@@ -1,22 +1,24 @@
+@use "../../styles/shell-back-control" as shell;
+
 .workout-run-shell {
   display: grid;
+  @include shell.shell-content-column;
   grid-template-rows: auto 1fr;
-  gap: var(--space-2);
-  width: min(var(--size-full-percent), var(--size-content-max));
-  min-block-size: 0;
-  align-self: stretch;
+  gap: var(--space-3);
 
-  &__back {
+  &__header {
+    @include shell.shell-content-child;
+
     display: grid;
     grid-template-rows: auto;
-    place-items: center;
-    justify-self: start;
-    min-inline-size: var(--size-touch-target);
-    min-block-size: var(--size-touch-target);
-    font-size: var(--font-size-start-back);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-display);
-    color: var(--color-accent);
-    text-decoration: none;
+    justify-items: stretch;
+  }
+
+  &__back {
+    @include shell.shell-back-control;
+  }
+
+  & > .workout-runner {
+    @include shell.shell-content-child;
   }
 }

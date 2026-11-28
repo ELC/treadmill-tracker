@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
 
+import { HOME_PLAN_TILE_ICON, HOME_START_TILE_ICON } from "../homeMenuTileIcons.js";
 import "./HomePage.scss";
-
-const HOME_START_ICON = "▶";
-const HOME_PLAN_ICON = "✎";
 
 export function HomePage(): ReactElement {
   return (
@@ -17,10 +15,9 @@ export function HomePage(): ReactElement {
           to="/start"
         >
           <span className="home-menu__tile-icon" aria-hidden="true">
-            {HOME_START_ICON}
+            {HOME_START_TILE_ICON}
           </span>
           <span className="home-menu__tile-label">Start</span>
-          <span className="home-menu__tile-hint">Pick a workout and run</span>
         </Link>
         <Link
           className="home-menu__tile home-menu__tile--plan"
@@ -28,10 +25,9 @@ export function HomePage(): ReactElement {
           to="/plan"
         >
           <span className="home-menu__tile-icon" aria-hidden="true">
-            {HOME_PLAN_ICON}
+            {HOME_PLAN_TILE_ICON}
           </span>
-          <span className="home-menu__tile-label">Workout planning</span>
-          <span className="home-menu__tile-hint">Create and edit routines</span>
+          <span className="home-menu__tile-label">Plan</span>
         </Link>
       </nav>
     </div>

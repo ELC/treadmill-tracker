@@ -2,8 +2,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-const pwaThemeColor = "#0f0f12";
-const pwaBackgroundColor = "#0f0f12";
+const pwaThemeColor = "hsl(240 6% 3%)";
+const pwaBackgroundColor = "hsl(240 6% 3%)";
 
 const appBase = process.env.VITE_BASE ?? "/";
 

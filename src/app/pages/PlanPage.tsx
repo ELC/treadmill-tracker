@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 
 import "./PlanPage.scss";
 
+import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
+
 import { WorkoutPlanListItem } from "./WorkoutPlanListItem.js";
 import { startWorkoutOptions } from "../../workout/library/startWorkoutOptions.js";
 import { useWorkoutLibrary } from "../../workout/library/WorkoutLibraryContext.js";
@@ -39,7 +41,7 @@ export function PlanPage(): ReactElement {
         to="/"
         aria-label="Back to home"
       >
-        ←
+        {SHELL_NAV_CHEVRON_ICON}
       </Link>
       <h1 className="workout-plan__title">Workout planning</h1>
       <Link
