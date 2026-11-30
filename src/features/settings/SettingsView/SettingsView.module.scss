@@ -12,6 +12,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     justify-items: stretch;
+    min-block-size: var(--size-shell-back-target);
   }
 
   &__back {

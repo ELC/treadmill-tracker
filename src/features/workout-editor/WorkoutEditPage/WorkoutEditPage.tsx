@@ -170,11 +170,17 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
       >
         <section className={[setPanelStyles.setPanel, setPanelStyles.setPanelCurrent, styles.workoutEditorSetPanel].join(" ")}>
         <label className={styles.workoutEditorSetDurationLabel}>
-          <span className={[styles.workoutEditorFieldHint, styles.workoutEditorFieldHintSet].join(" ")}>
+          <span
+            className={[
+              styles.workoutEditorFieldHint,
+              styles.workoutEditorFieldHintSet,
+              styles.workoutEditorFieldHintDuration,
+            ].join(" ")}
+          >
             Duration (sec)
           </span>
           <input
-            className={[setPanelStyles.setPanelTime, styles.workoutEditorSetField, styles.workoutEditorSetFieldDuration].join(" ")}
+            className={[styles.workoutEditorSetField, styles.workoutEditorSetFieldDuration].join(" ")}
             data-testid={`workout-editor-set-duration-${String(activeSetIndex)}`}
             inputMode="numeric"
             value={activeSet.durationSeconds}
@@ -238,7 +244,13 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
           </div>
         </dl>
         <label className={styles.workoutEditorSetNameLabel}>
-          <span className={[styles.workoutEditorFieldHint, styles.workoutEditorFieldHintSet].join(" ")}>
+          <span
+            className={[
+              styles.workoutEditorFieldHint,
+              styles.workoutEditorFieldHintSet,
+              styles.workoutEditorFieldHintSetName,
+            ].join(" ")}
+          >
             Set name
           </span>
           <input

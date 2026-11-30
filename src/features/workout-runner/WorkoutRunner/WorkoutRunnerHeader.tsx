@@ -1,10 +1,12 @@
 import styles from "./WorkoutRunner.module.scss";
 import type { ReactElement } from "react";
+import { createPortal } from "react-dom";
 
 import {
   SessionRunStatisticsDisplay,
   type Workout,
 } from "../models/index.js";
+import { useRunShellTitleSlot } from "../RunPage/RunShellTitleSlot.js";
 import { useWorkoutRunnerSession } from "./WorkoutRunnerSessionContext.js";
 
 type WorkoutRunnerHeaderProps = {
@@ -19,15 +21,26 @@ export function WorkoutRunnerHeader({
     sessionStatistics,
   );
 
+  const titleSlot = useRunShellTitleSlot();
+
+  const titleField = (
+    <div className={styles.workoutRunnerTitleField}>
+      <h1
+        className={styles.workoutRunnerTitle}
+        data-testid="workout-runner-title"
+      >
+        {workout.name}
+      </h1>
+    </div>
+  );
+
+  const titleInShell =
+    titleSlot !== null ? createPortal(titleField, titleSlot) : null;
+
   return (
-    <header className={styles.workoutRunnerHeader}>
-      <div className={styles.workoutRunnerHeading}>
-        <h1
-          className={styles.workoutRunnerTitle}
-          data-testid="workout-runner-title"
-        >
-          {workout.name}
-        </h1>
+    <>
+      {titleInShell}
+      <header className={styles.workoutRunnerHeader}>
         <p
           className={styles.workoutRunnerSessionActive}
           data-testid="workout-runner-session-elapsed"
@@ -39,7 +52,7 @@ export function WorkoutRunnerHeader({
             {sessionElapsedText}
           </span>
         </p>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

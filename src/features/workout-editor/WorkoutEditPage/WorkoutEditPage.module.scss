@@ -13,35 +13,39 @@
     display: grid;
     grid-template-rows: auto 1fr;
     grid-template-columns: 1fr;
-    gap: var(--space-3);
+    gap: var(--space-4);
     min-block-size: 0;
     width: var(--size-full-percent);
   }
 
   &__header {
     display: grid;
-    grid-template-rows: auto auto;
-    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     justify-items: stretch;
     width: var(--size-full-percent);
+    min-block-size: var(--size-shell-back-target);
   }
 
   &__back {
-    @include shell.shell-back-control;
+    @include shell.shell-back-overlay;
   }
 
   &__title-field {
     display: grid;
+    grid-column: 1;
+    grid-row: 1;
     grid-template-rows: auto auto;
     gap: var(--space-0);
     justify-items: center;
-    inline-size: var(--size-full-percent);
+    justify-self: center;
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
   }
 
   &__title-input {
     display: grid;
     field-sizing: content;
-    inline-size: 100%;
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
     min-inline-size: 0;
     margin: var(--space-0);
     padding-inline: var(--space-2);
@@ -93,15 +97,26 @@
       font-weight: var(--font-weight-semibold);
       text-transform: none;
     }
+
+    &--duration {
+      padding-block-end: var(--space-0);
+      line-height: var(--line-height-heading);
+    }
+
+    &--set-name {
+      padding-block-end: var(--space-0);
+      line-height: var(--line-height-heading);
+    }
   }
 
   &__focus {
     display: grid;
     grid-template-rows: 1fr;
-    align-content: center;
+    align-content: start;
     justify-items: center;
     width: var(--size-full-percent);
     min-block-size: 0;
+    padding-block-start: var(--space-phi-lg);
   }
 
   &__set-panel-wrap {
@@ -112,6 +127,9 @@
 
   &__set-panel {
     width: var(--size-full-percent);
+    --set-panel-time-margin-block-start: var(--space-0);
+    --set-panel-time-size: var(--font-size-2xl);
+    --set-panel-time-line-height: var(--line-height-heading);
     --set-panel-metric-value-width: var(--size-full-percent);
     --set-panel-metric-value-min-inline-size: var(--space-0);
     --set-panel-metric-value-white-space: normal;
@@ -126,7 +144,17 @@
     width: var(--size-full-percent);
   }
 
+  &__set-duration-label {
+    grid-template-rows: max-content max-content;
+    gap: var(--space-0);
+    align-content: start;
+    margin-block-start: var(--space-phi-sm);
+  }
+
   &__set-name-label {
+    grid-template-rows: max-content max-content;
+    gap: var(--space-0);
+    align-content: start;
     margin-block-start: var(--space-current-panel);
   }
 
@@ -151,20 +179,24 @@
     }
 
     &--name {
-      min-block-size: var(--size-workout-editor-set-name-input);
-      padding-block: var(--space-2);
+      min-block-size: auto;
+      margin-block-start: var(--space-0);
+      padding-block-start: var(--space-0);
+      padding-block-end: var(--space-2);
       font-size: var(--font-size-xl);
       font-weight: var(--font-weight-semibold);
       line-height: var(--line-height-heading);
     }
 
     &--duration {
-      min-block-size: var(--size-workout-editor-duration-input);
-      padding-block: var(--space-2);
+      min-block-size: auto;
+      margin-block-start: var(--space-0);
+      padding-block-start: var(--space-0);
+      padding-block-end: var(--space-2);
       font-family: var(--font-family-metric);
-      font-size: var(--font-size-2xl);
+      font-size: var(--font-size-workout-editor-duration);
       font-weight: var(--font-weight-semibold);
-      line-height: var(--line-height-heading);
+      line-height: var(--line-height-workout-editor-duration);
     }
 
     &--metric {

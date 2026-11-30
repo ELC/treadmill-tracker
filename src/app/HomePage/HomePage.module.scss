@@ -39,12 +39,15 @@
     width: var(--size-full-percent);
     min-block-size: var(--size-touch-target);
     padding: var(--space-3) var(--space-4);
-    border: var(--border-width-divider) solid var(--color-border-subtle);
+    border: var(--border-width-divider) solid var(--color-home-menu-tile-border);
     border-radius: var(--radius-home-tile);
-    background: var(--color-surface);
+    background: var(--color-home-menu-tile-bg);
+    box-shadow: var(--shadow-home-menu-tile);
     color: var(--color-text);
     text-decoration: none;
-    transition: background var(--duration-control-press) ease;
+    transition:
+      background var(--duration-control-press) ease,
+      box-shadow var(--duration-control-press) ease;
 
     &:active {
       background: var(--color-control-pressed-bg);
@@ -54,6 +57,7 @@
     &--accent {
       border-color: transparent;
       background: var(--color-accent);
+      box-shadow: var(--shadow-home-menu-tile);
       color: var(--color-home-start-tile-text);
 
       &:active {

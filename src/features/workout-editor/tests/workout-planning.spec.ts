@@ -38,6 +38,21 @@ async function readStorage(page: Page, key: string): Promise<unknown> {
 }
 
 test.describe("Workout planning", () => {
+  test("plan back control returns to home", async ({ page }) => {
+    await page.goto("/plan");
+    await expect(page.getByTestId("workout-plan")).toBeVisible();
+    await page.getByTestId("workout-plan-back").click();
+    await expect(page.getByTestId("home-menu")).toBeVisible();
+  });
+
+  test("editor back control returns to planning", async ({ page }) => {
+    await page.goto("/plan/new");
+    await expect(page.getByTestId("workout-editor")).toBeVisible();
+    await expect(page.getByTestId("workout-editor-back")).toBeVisible();
+    await page.getByTestId("workout-editor-back").click();
+    await expect(page.getByTestId("workout-plan")).toBeVisible();
+  });
+
   test("creates and lists a saved workout", async ({ page }) => {
     await page.goto("/plan");
     await expect(page.getByTestId("workout-plan")).toBeVisible();

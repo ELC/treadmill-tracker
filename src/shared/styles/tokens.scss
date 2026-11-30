@@ -11,8 +11,10 @@
   --l-dark-bg: 3%;
   --l-dark-surface: 9%;
   --l-dark-surface-raised: 22%;
-  --l-dark-picker-card-highlight: 24%;
-  --l-dark-picker-card-shadow: 19%;
+  --l-dark-home-menu-tile: 21%;
+  --l-dark-picker-card-highlight: 30%;
+  --l-dark-picker-card-mid: 17%;
+  --l-dark-picker-card-shadow: 11%;
   --l-dark-border-subtle: 14%;
   --l-dark-border: 24%;
   --l-dark-text-disabled: 38%;
@@ -28,8 +30,12 @@
   --l-bg: var(--l-dark-bg);
   --l-surface: var(--l-dark-surface);
   --l-surface-raised: var(--l-dark-surface-raised);
+  --l-home-menu-tile: var(--l-dark-home-menu-tile);
   --l-picker-card-highlight: var(--l-dark-picker-card-highlight);
+  --l-picker-card-mid: var(--l-dark-picker-card-mid);
   --l-picker-card-shadow: var(--l-dark-picker-card-shadow);
+  --hue-picker-card: var(--hue-gradient-mid);
+  --sat-picker-card: var(--sat-gradient-mid);
   --l-border-subtle: var(--l-dark-border-subtle);
   --l-border: var(--l-dark-border);
   --l-text-disabled: var(--l-dark-text-disabled);
@@ -48,10 +54,13 @@
     var(--hue-neutral) var(--sat-neutral) var(--l-surface-raised)
   );
   --color-picker-card-gradient-highlight: hsl(
-    var(--hue-neutral) var(--sat-neutral) var(--l-picker-card-highlight)
+    var(--hue-picker-card) var(--sat-picker-card) var(--l-picker-card-highlight)
+  );
+  --color-picker-card-gradient-mid: hsl(
+    var(--hue-picker-card) var(--sat-picker-card) var(--l-picker-card-mid)
   );
   --color-picker-card-gradient-shadow: hsl(
-    var(--hue-neutral) var(--sat-neutral) var(--l-picker-card-shadow)
+    var(--hue-picker-card) var(--sat-picker-card) var(--l-picker-card-shadow)
   );
   --color-surface-current: transparent;
   --color-surface-upcoming: transparent;
@@ -77,6 +86,11 @@
     var(--color-accent)
   );
   --color-home-start-tile-text: var(--color-text);
+  --color-home-menu-tile-bg: hsl(
+    var(--hue-gradient-mid) var(--sat-gradient-mid) var(--l-home-menu-tile)
+  );
+  --color-home-menu-tile-border: var(--color-border);
+  --shadow-home-menu-tile: var(--shadow-picker-card);
   --color-control-nav-text-disabled: var(--color-text-disabled);
   --color-bg-gradient-start: hsl(
     var(--hue-neutral) var(--sat-neutral) var(--l-gradient-start)
@@ -209,32 +223,68 @@
     var(--color-surface) 55%,
     transparent
   );
-  --color-picker-card-hover-bg: color-mix(
+  --color-picker-card-hover-highlight: color-mix(
     in srgb,
-    var(--color-border-subtle) 16%,
-    var(--color-surface-raised)
+    var(--color-picker-card-gradient-highlight) 86%,
+    var(--color-accent)
   );
-  --color-picker-card-pressed-bg: color-mix(
+  --color-picker-card-hover-mid: color-mix(
     in srgb,
-    var(--color-surface-raised) 68%,
+    var(--color-picker-card-gradient-mid) 82%,
+    var(--color-picker-card-gradient-highlight)
+  );
+  --color-picker-card-pressed-highlight: color-mix(
+    in srgb,
+    var(--color-picker-card-gradient-highlight) 58%,
+    var(--color-picker-card-gradient-shadow)
+  );
+  --color-picker-card-pressed-mid: color-mix(
+    in srgb,
+    var(--color-picker-card-gradient-mid) 62%,
+    var(--color-picker-card-gradient-shadow)
+  );
+  --color-picker-card-pressed-shadow: color-mix(
+    in srgb,
+    var(--color-picker-card-gradient-shadow) 72%,
     var(--color-bg)
   );
   --gradient-picker-card-angle: 165deg;
+  --gradient-picker-card-stop-mid: 48%;
   --gradient-picker-card: linear-gradient(
     var(--gradient-picker-card-angle),
     var(--color-picker-card-gradient-highlight) 0%,
-    var(--color-surface-raised) 58%,
+    var(--color-picker-card-gradient-mid) var(--gradient-picker-card-stop-mid),
     var(--color-picker-card-gradient-shadow) 100%
   );
   --gradient-picker-card-hover: linear-gradient(
     var(--gradient-picker-card-angle),
-    var(--color-picker-card-hover-bg) 0%,
-    var(--color-surface-raised) 100%
+    var(--color-picker-card-hover-highlight) 0%,
+    var(--color-picker-card-hover-mid) var(--gradient-picker-card-stop-mid),
+    var(--color-picker-card-gradient-shadow) 100%
   );
+  --gradient-picker-card-pressed: linear-gradient(
+    var(--gradient-picker-card-angle),
+    var(--color-picker-card-pressed-highlight) 0%,
+    var(--color-picker-card-pressed-mid) var(--gradient-picker-card-stop-mid),
+    var(--color-picker-card-pressed-shadow) 100%
+  );
+  --color-picker-card-elevation: color-mix(
+    in srgb,
+    var(--color-bg) 55%,
+    transparent
+  );
+  --shadow-picker-card-offset-y: var(--space-1);
+  --shadow-picker-card-blur: var(--space-3);
+  --shadow-picker-card: 0 var(--shadow-picker-card-offset-y) var(--shadow-picker-card-blur)
+    var(--color-picker-card-elevation);
   --color-control-pressed-border: var(--color-border-subtle);
   --color-picker-card-border: var(--color-border-subtle);
   --color-picker-card-border-hover: var(--color-accent);
-  --color-picker-card-border-active: var(--color-border-subtle);
+  --color-picker-card-border-active: color-mix(
+    in srgb,
+    var(--color-picker-card-border) 55%,
+    var(--color-accent)
+  );
   --color-control-primary-pressed-bg: color-mix(
     in srgb,
     var(--color-accent) 88%,
@@ -266,8 +316,11 @@
   --size-workout-editor-metric-input: 4rem;
   --size-workout-editor-metric-value-max: 7ch;
   --size-workout-editor-workout-name-input: 3.25rem;
+  --size-workout-name-field-max: 20rem;
   --size-workout-editor-set-name-input: 2.75rem;
   --size-workout-editor-duration-input: 5.5rem;
+  --font-size-workout-editor-duration: var(--font-size-display);
+  --line-height-workout-editor-duration: var(--line-height-display);
   --space-workout-editor-set-gap: var(--space-2);
   --space-workout-editor-set-separator-before: var(--space-4);
   --space-workout-editor-set-separator-after: var(--space-4);
@@ -290,11 +343,24 @@
 }
 
 :root[data-theme="light"] {
+  --color-home-start-tile-text: var(--color-accent-text);
+  /* Keep the same blue family as dark: higher chroma reads muted at high L */
+  --hue-gradient-mid: var(--hue-accent);
+  --sat-neutral: 11%;
+  --sat-gradient-mid: 42%;
+  --l-home-menu-tile: calc(100% - var(--l-dark-home-menu-tile));
   --l-bg: calc(100% - var(--l-dark-bg));
   --l-surface: calc(100% - var(--l-dark-surface));
   --l-surface-raised: calc(100% - var(--l-dark-surface-raised));
-  --l-picker-card-highlight: calc(100% - var(--l-dark-picker-card-highlight));
-  --l-picker-card-shadow: calc(100% - var(--l-dark-picker-card-shadow));
+  /* Invert picker L stops so the top stays highlight and the bottom stays shadow */
+  --l-picker-card-highlight: calc(100% - var(--l-dark-picker-card-shadow));
+  --l-picker-card-mid: calc(100% - var(--l-dark-picker-card-mid));
+  --l-picker-card-shadow: calc(100% - var(--l-dark-picker-card-highlight));
+  --color-picker-card-elevation: color-mix(
+    in srgb,
+    var(--color-text) 10%,
+    transparent
+  );
   --l-border-subtle: calc(100% - var(--l-dark-border-subtle));
   --l-border: calc(100% - var(--l-dark-border));
   --l-text-disabled: calc(100% - var(--l-dark-text-disabled));
@@ -303,7 +369,8 @@
   --l-text: calc(100% - var(--l-dark-text));
   --l-accent: calc(100% - var(--l-dark-accent));
   --l-accent-text: calc(100% - var(--l-dark-accent-text));
-  --l-gradient-start: calc(100% - var(--l-dark-gradient-start));
-  --l-gradient-mid: calc(100% - var(--l-dark-gradient-mid));
-  --l-gradient-end: calc(100% - var(--l-dark-gradient-end));
+  /* Slightly stronger banding than mechanical invert so the page gradient keeps blue */
+  --l-gradient-start: 97%;
+  --l-gradient-mid: 91%;
+  --l-gradient-end: 96%;
 }

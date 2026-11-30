@@ -51,19 +51,33 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    justify-items: stretch;
+    justify-items: center;
     align-content: start;
     width: var(--size-full-percent);
-    padding-block-start: var(--space-2);
+    padding-block-start: var(--space-0);
     padding-block-end: var(--space-runner-title-optical);
   }
 
-  &__heading {
+  &__title-field {
     display: grid;
-    grid-template-rows: auto auto;
-    gap: var(--space-runner-header-gap);
+    grid-template-rows: auto;
     justify-items: center;
-    inline-size: var(--size-full-percent);
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
+  }
+
+  &__field-hint {
+    margin: var(--space-0);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-stack);
+    color: var(--color-text-muted);
+    text-align: center;
+
+    &--workout {
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--line-height-stack);
+      color: var(--color-text-muted);
+    }
   }
 
   &__session-active {
@@ -91,14 +105,19 @@
     display: grid;
     grid-template-rows: auto;
     place-items: center;
-    inline-size: var(--size-full-percent);
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
     margin: var(--space-0);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-regular);
+    padding-inline: var(--space-2);
+    padding-block-start: var(--space-0);
+    padding-block-end: var(--space-2);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
     line-height: var(--line-height-heading);
-    color: var(--color-text-subtle);
+    color: var(--color-text);
     text-align: center;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   &__paused-overlay {

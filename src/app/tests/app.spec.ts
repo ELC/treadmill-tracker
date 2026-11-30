@@ -11,6 +11,27 @@ test.describe("App shell", () => {
     await expect(page.getByTestId("home-menu")).toBeVisible();
   });
 
+  test("start accent tile uses accent text on light theme", async ({ page, app }) => {
+    await app.open();
+    await app.expectReady();
+    await page.goto("/settings");
+    await page.getByTestId("settings-theme-toggle").click();
+    await expect(page.getByTestId("document-root")).toHaveAttribute(
+      "data-theme",
+      "light",
+    );
+    await page.goto("/");
+    await expect(page.getByTestId("home-menu")).toBeVisible();
+
+    const startColor = await page
+      .getByTestId("home-start")
+      .evaluate((element) => getComputedStyle(element).color);
+    const planColor = await page
+      .getByTestId("home-plan")
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(startColor).not.toEqual(planColor);
+  });
+
   test("shows home rows for every feature", async ({ page, app }) => {
     await app.open();
     await app.expectReady();
