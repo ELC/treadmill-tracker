@@ -1,0 +1,62 @@
+export {
+  newWorkoutId,
+  Workout,
+  WORKOUT_ID_NAMESPACE,
+  workoutIdFromName,
+  WorkoutSet,
+  WORKOUT_SET_ID_NAMESPACE,
+  workoutSetSchema,
+  positiveFloatSchema,
+  positiveIntOrZeroSchema,
+  positiveIntSchema,
+  nonEmptyStrSchema,
+  speedKmhSchema,
+  inclinePercentSchema,
+  workoutIdSchema,
+  uuid5Schema,
+  sessionRunAverageSpeedKmhSchema,
+  sessionRunAverageInclinePercentSchema,
+  workoutCompletionStatsSchema,
+  type NonEmptyStr,
+  type PositiveFloat,
+  type PositiveInt,
+  type PositiveIntOrZero,
+  type SpeedKmh,
+  type InclinePercent,
+  type Uuid5,
+  type WorkoutId,
+  type SessionRunAverageSpeedKmh,
+  type SessionRunAverageInclinePercent,
+  type WorkoutCompletionStats,
+} from "./models/index.js";
+export {
+  WORKOUT_CATALOG,
+  WorkoutCatalogKeys,
+  workoutCatalogKeyFromString,
+  workoutFromCatalogKey,
+  type WorkoutCatalogKey,
+} from "./data/workoutCatalog.js";
+export {
+  WorkoutDataProvider,
+  useWorkoutList,
+  useWorkout,
+  useSaveWorkout,
+  useDeleteWorkout,
+  useCreateEmptyWorkout,
+  useWorkoutByKey,
+  useIsCatalogWorkoutKey,
+  WorkoutListSources,
+  type WorkoutListEntry,
+  type StartWorkoutOption,
+} from "./hooks/index.js";
+export {
+  ThemePreferenceProvider,
+  useThemePreference,
+  ThemePreference,
+  type ThemePreference as ThemePreferenceValue,
+} from "./ThemePreferenceProvider.js";
+export { workoutStorageController } from "./workoutStorage.js";
+export {
+  UNREADABLE_WORKOUT_STORAGE_KEY,
+  WORKOUT_STORAGE_KEY,
+} from "@shared/services";

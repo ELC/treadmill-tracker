@@ -7,6 +7,8 @@ export const scssStyleImportRule = {
     },
     messages: {
       cssImport: 'Import "{{path}}" uses .css. Use .scss for all styles.',
+      notModule:
+        'Component styles must use .module.scss (got "{{path}}").',
       unknownStyle:
         'Import "{{path}}" looks like a stylesheet but is not .scss.',
     },
@@ -25,6 +27,21 @@ export const scssStyleImportRule = {
           context.report({
             node: node.source,
             messageId: "cssImport",
+            data: { path },
+          });
+          return;
+        }
+        const filePosix = context.filename.replace(/\\/gu, "/");
+        const isGlobalEntry =
+          filePosix.endsWith("/main.tsx") && path.endsWith("/index.scss");
+        if (
+          path.endsWith(".scss") &&
+          !path.endsWith(".module.scss") &&
+          !isGlobalEntry
+        ) {
+          context.report({
+            node: node.source,
+            messageId: "notModule",
             data: { path },
           });
           return;

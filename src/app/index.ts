@@ -1,2 +1,1 @@
-export { default, useAppShellContext } from "./App.js";
-export type { AppShellContextValue } from "./App.js";
+export { default } from "./App/App.js";

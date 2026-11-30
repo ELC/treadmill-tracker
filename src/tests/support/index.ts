@@ -1,0 +1,1 @@
+export type { ComponentHandle } from "./ComponentHandle.js";

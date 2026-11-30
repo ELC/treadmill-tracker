@@ -1,0 +1,14 @@
+.workout-run-shell {
+  display: grid;
+  box-sizing: border-box;
+  align-self: stretch;
+  justify-self: stretch;
+  inline-size: var(--size-full-percent);
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+  grid-template-rows: 1fr;
+}

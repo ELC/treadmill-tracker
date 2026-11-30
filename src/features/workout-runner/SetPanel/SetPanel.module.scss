@@ -1,0 +1,231 @@
+.set-panel {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  gap: var(--space-3);
+  padding: var(--space-panel-compact);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+
+  &--current {
+    grid-template-rows: auto auto auto;
+    justify-items: stretch;
+    align-content: var(--set-panel-current-align-content, start);
+    gap: var(--space-0);
+    width: var(--size-full-percent);
+    min-block-size: var(--set-panel-current-min-block-size, auto);
+    padding: var(--space-0);
+    background: var(--color-surface-current);
+    text-align: center;
+    --set-panel-name-size: var(--font-size-xl);
+    --set-panel-name-line-height: var(--line-height-heading);
+    --set-panel-time-size: var(--font-size-display);
+    --set-panel-time-line-height: var(--line-height-display);
+    --set-panel-display-font-weight: var(--font-weight-semibold);
+    --set-panel-time-margin-block-start: var(--space-phi-sm);
+    --set-panel-metrics-margin-block-start: var(--space-current-panel);
+    --set-panel-metric-size: var(--font-size-2xl);
+    --set-panel-metric-label-size: var(--font-size-sm);
+    --set-panel-metric-value-line-height: var(--line-height-display);
+    --set-panel-metric-value-width: var(--size-set-panel-metric-value-width);
+    --set-panel-metrics-gap: var(--space-3);
+    --set-panel-metric-gap: var(--space-0);
+    --set-panel-metric-justify: stretch;
+    --set-panel-metric-name-text-align: center;
+    --set-panel-metric-value-text-align: start;
+  }
+
+  &--upcoming {
+    position: relative;
+    display: grid;
+    grid-template-rows:
+      var(--size-upcoming-head-min-block)
+      var(--size-upcoming-metrics-min-block);
+    gap: var(--space-upcoming-row-gap);
+    justify-items: center;
+    align-content: start;
+    width: var(--size-full-percent);
+    box-sizing: border-box;
+    block-size: var(--size-upcoming-panel-min-block);
+    min-block-size: var(--size-upcoming-panel-min-block);
+    padding-block: var(--space-upcoming-offset) var(--space-upcoming-bottom);
+    padding-inline: var(--space-0);
+    background: var(--color-surface-upcoming);
+    text-align: center;
+    --set-panel-upcoming-lead-size: var(--font-size-xl);
+    --set-panel-heading-size: var(--set-panel-upcoming-lead-size);
+    --set-panel-heading-color: var(--color-text-subtle);
+    --set-panel-upcoming-name-size: var(--set-panel-upcoming-lead-size);
+    --set-panel-metric-size: var(--font-size-base);
+    --set-panel-metric-label-size: var(--font-size-base);
+    --set-panel-metric-name-color: var(--color-text-muted);
+    --set-panel-upcoming-metric-color: var(--color-text);
+    --set-panel-metrics-gap: var(--space-upcoming-metrics-gap);
+    --set-panel-metric-gap: var(--space-0);
+    --set-panel-metric-value-line-height: var(--line-height-display);
+    --set-panel-metric-value-width: var(--size-set-panel-metric-value-width);
+    --set-panel-metric-value-text-align: start;
+    --set-panel-display-font-weight: var(--font-weight-semibold);
+  }
+
+  &__upcoming-separator {
+    position: absolute;
+    inset-block-start: var(--space-0);
+    inset-inline-start: 50%;
+    inline-size: var(--size-upcoming-separator-inline);
+    block-size: var(--border-width-upcoming-separator);
+    background: var(--color-upcoming-separator);
+    translate: -50% 0;
+  }
+
+  &__upcoming-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    place-items: center;
+    width: var(--size-full-percent);
+    min-block-size: var(--size-full-percent);
+  }
+
+  &__upcoming-metrics {
+    display: grid;
+    align-content: start;
+    width: var(--size-full-percent);
+    min-block-size: var(--size-full-percent);
+    --set-panel-metric-value-color: var(
+      --set-panel-upcoming-metric-color,
+      var(--color-text)
+    );
+
+    &[aria-hidden="true"] {
+      visibility: hidden;
+    }
+  }
+
+  &__heading {
+    margin: var(--space-0);
+    font-size: var(--set-panel-heading-size, var(--font-size-sm));
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--set-panel-heading-color, var(--color-text-muted));
+  }
+
+  &__upcoming-lead {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    grid-column: 1;
+    grid-row: 1;
+    margin: var(--space-0);
+
+    &[aria-hidden="true"] {
+      visibility: hidden;
+    }
+  }
+
+  &__upcoming-name {
+    margin: var(--space-0);
+    font-size: var(--set-panel-upcoming-name-size, var(--font-size-base));
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+  }
+
+  &__name {
+    margin: var(--space-0);
+    font-size: var(--set-panel-name-size, var(--font-size-xl));
+    line-height: var(--set-panel-name-line-height, var(--line-height-heading));
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  &__time {
+    margin: var(--space-0);
+    margin-block-start: var(--set-panel-time-margin-block-start, var(--space-0));
+    font-family: var(--font-family-metric);
+    font-size: var(--set-panel-time-size, var(--font-size-display));
+    font-weight: var(--set-panel-display-font-weight, var(--font-weight-semibold));
+    font-variant-numeric: tabular-nums;
+    line-height: var(--set-panel-time-line-height, var(--line-height-display));
+    color: var(--color-text);
+  }
+
+  &__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--set-panel-metrics-gap, var(--space-3));
+    width: var(--size-full-percent);
+    margin: var(--space-0);
+    margin-block-start: var(
+      --set-panel-metrics-margin-block-start,
+      var(--space-0)
+    );
+  }
+
+  &__metric {
+    display: grid;
+    grid-template-rows: auto auto;
+    align-content: start;
+    gap: var(--set-panel-metric-gap, var(--space-0));
+    justify-items: var(--set-panel-metric-justify, center);
+    width: var(--size-full-percent);
+
+    &[aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  &__metric-name {
+    margin: var(--space-0);
+    width: var(--size-full-percent);
+    font-size: var(--set-panel-metric-label-size, var(--font-size-sm));
+    line-height: var(--line-height-stack);
+    text-align: var(--set-panel-metric-name-text-align, center);
+    color: var(--set-panel-metric-name-color, var(--color-text-muted));
+  }
+
+  &__metric-value {
+    margin: var(--space-0);
+    margin-inline: auto;
+    inline-size: min(
+      var(--size-full-percent),
+      var(
+        --set-panel-metric-value-width,
+        var(--size-set-panel-metric-value-width)
+      )
+    );
+    min-inline-size: var(--set-panel-metric-value-min-inline-size, auto);
+    font-family: var(--font-family-metric);
+    font-size: var(--set-panel-metric-size, var(--font-size-2xl));
+    font-weight: var(--set-panel-display-font-weight, var(--font-weight-semibold));
+    font-variant-numeric: tabular-nums;
+    line-height: var(
+      --set-panel-metric-value-line-height,
+      var(--line-height-display)
+    );
+    text-align: var(--set-panel-metric-value-text-align, center);
+    white-space: var(--set-panel-metric-value-white-space, pre);
+    color: var(--set-panel-metric-value-color, var(--color-text));
+  }
+
+  &__empty {
+    grid-column: 1;
+    grid-row: 1;
+    margin: var(--space-0);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-muted);
+
+    &[aria-hidden="true"] {
+      visibility: hidden;
+    }
+
+    &--upcoming-fill {
+      position: absolute;
+      inset: var(--space-0);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+  }
+}

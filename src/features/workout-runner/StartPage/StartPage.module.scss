@@ -1,0 +1,25 @@
+.workout-start {
+  display: grid;
+  box-sizing: border-box;
+  justify-self: stretch;
+  inline-size: var(--size-full-percent);
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+  grid-template-rows: 1fr;
+
+  &__list {
+    display: grid;
+    grid-template-rows: auto;
+    gap: var(--space-2);
+    margin: var(--space-0);
+    padding: var(--space-0);
+    list-style: none;
+    min-inline-size: 0;
+    max-inline-size: var(--size-full-percent);
+    inline-size: var(--size-full-percent);
+  }
+}

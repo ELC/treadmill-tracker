@@ -7,7 +7,16 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "@playwright/test"]
+    "jsx": "react-jsx",
+    "types": ["node", "@playwright/test"],
+    "baseUrl": ".",
+    "paths": {
+      "@shared/data": ["src/shared/data/index.ts"],
+      "@shared/services": ["src/shared/services/index.ts"],
+      "@shared/shell": ["src/shared/shell/index.ts"],
+      "@features": ["src/features/index.tsx"],
+      "@tests/support": ["src/tests/support/index.ts"]
+    }
   },
   "include": ["playwright.config.ts", "src/**/tests/**/*.ts"]
 }

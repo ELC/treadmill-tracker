@@ -36,7 +36,10 @@ export const appTypescriptBlock = {
       "warn",
       { allowConstantExport: true },
     ],
-    "treadmill-tracker/bem-class-name": "error",
+    "treadmill-tracker/bem-class-name": "off",
+    "treadmill-tracker/css-module-class-name": "error",
+    "treadmill-tracker/css-module-export-key": "error",
     "treadmill-tracker/scss-style-import": "error",
+    "treadmill-tracker/feature-boundaries": "error",
   },
 };

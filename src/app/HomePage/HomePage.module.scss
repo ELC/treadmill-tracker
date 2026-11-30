@@ -1,0 +1,81 @@
+.home-menu {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: var(--space-4);
+  justify-items: stretch;
+  align-content: start;
+  padding-block-start: var(--space-home-menu-block-start);
+  width: min(var(--size-full-percent), var(--size-content-max));
+  min-block-size: 0;
+
+  &__title {
+    margin: var(--space-0);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  &__nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: var(--space-2);
+    align-items: stretch;
+    width: var(--size-full-percent);
+  }
+
+  &__tile {
+    --home-menu-tile-label-size: var(--font-size-base);
+
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: center;
+    justify-items: start;
+    box-sizing: border-box;
+    width: var(--size-full-percent);
+    min-block-size: var(--size-touch-target);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-divider) solid var(--color-border-subtle);
+    border-radius: var(--radius-home-tile);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background var(--duration-control-press) ease;
+
+    &:active {
+      background: var(--color-control-pressed-bg);
+      box-shadow: inset 0 0 0 var(--border-width-divider) var(--color-control-pressed-border);
+    }
+
+    &--accent {
+      border-color: transparent;
+      background: var(--color-accent);
+      color: var(--color-home-start-tile-text);
+
+      &:active {
+        background: var(--color-control-primary-pressed-bg);
+      }
+    }
+  }
+
+  &__tile-icon {
+    display: grid;
+    grid-template-rows: auto;
+    place-items: center;
+    font-size: var(--font-size-icon-lg);
+    line-height: var(--line-height-display);
+    color: inherit;
+  }
+
+  &__tile-label {
+    font-size: var(--home-menu-tile-label-size);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: inherit;
+    text-wrap: balance;
+  }
+}

@@ -4,8 +4,16 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "types": ["vite/client"],
     "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@shared/data": ["src/shared/data/index.ts"],
+      "@shared/services": ["src/shared/services/index.ts"],
+      "@shared/shell": ["src/shared/shell/index.ts"],
+      "@features": ["src/features/index.tsx"],
+      "@tests/support": ["src/tests/support/index.ts"]
+    },
 
     /* Bundler mode */
     "moduleResolution": "bundler",

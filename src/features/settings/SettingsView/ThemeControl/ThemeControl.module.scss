@@ -1,0 +1,24 @@
+.theme-control {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border: var(--size-border-hairline) solid var(--color-border);
+  border-radius: var(--size-radius-md);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+
+  &__icon {
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-tight);
+  }
+
+  &__label {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    text-align: start;
+  }
+}

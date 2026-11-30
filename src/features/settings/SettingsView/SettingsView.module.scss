@@ -1,0 +1,37 @@
+.settings-view {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: var(--space-4);
+  align-self: start;
+  inline-size: min(var(--size-full-percent), var(--size-content-max));
+
+  &__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    justify-items: center;
+  }
+
+  &__title {
+    margin: var(--space-0);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  &__section {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  &__section-title {
+    margin: var(--space-0);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-subtle);
+  }
+}
