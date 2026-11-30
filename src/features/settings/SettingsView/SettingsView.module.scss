@@ -1,3 +1,5 @@
+@use "../../../shared/styles/shell-back-control" as shell;
+
 .settings-view {
   display: grid;
   grid-template-rows: auto auto;
@@ -9,13 +11,24 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    justify-items: center;
+    justify-items: stretch;
+  }
+
+  &__back {
+    @include shell.shell-back-overlay;
   }
 
   &__title {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-rows: auto;
+    place-items: center;
+    justify-self: stretch;
     margin: var(--space-0);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading);
     color: var(--color-text);
     text-align: center;
     text-wrap: balance;

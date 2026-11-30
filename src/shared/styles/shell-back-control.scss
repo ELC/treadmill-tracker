@@ -1,0 +1,51 @@
+@mixin shell-back-control {
+  display: grid;
+  grid-template-rows: auto;
+  place-items: center;
+  justify-self: start;
+  min-inline-size: var(--size-shell-back-target);
+  min-block-size: var(--size-shell-back-target);
+  font-size: var(--font-size-back);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-display);
+  color: var(--color-accent);
+  text-decoration: none;
+  scale: -1 1;
+}
+
+@mixin shell-content-column {
+  box-sizing: border-box;
+  justify-self: stretch;
+  inline-size: var(--size-full-percent);
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+
+@mixin shell-content-child {
+  min-inline-size: 0;
+  max-inline-size: var(--size-full-percent);
+  inline-size: var(--size-full-percent);
+}
+
+@mixin shell-back-overlay {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-rows: auto;
+  place-items: center;
+  justify-self: start;
+  align-self: center;
+  z-index: 1;
+  min-inline-size: var(--size-shell-back-target);
+  min-block-size: var(--size-shell-back-target);
+  font-size: var(--font-size-back);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-display);
+  color: var(--color-accent);
+  text-decoration: none;
+  scale: -1 1;
+}

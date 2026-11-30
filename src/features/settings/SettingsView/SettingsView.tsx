@@ -1,13 +1,23 @@
 import type { ReactElement } from "react";
+import { Link } from "react-router-dom";
 
 import styles from "./SettingsView.module.scss";
 
 import { ThemeControl } from "./ThemeControl/ThemeControl.js";
+import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
 
 export function SettingsView(): ReactElement {
   return (
     <div className={styles.settingsView} data-testid="settings-view">
       <header className={styles.settingsViewHeader}>
+        <Link
+          className={styles.settingsViewBack}
+          data-testid="settings-back"
+          to="/"
+          aria-label="Back to home"
+        >
+          {SHELL_NAV_CHEVRON_ICON}
+        </Link>
         <h1 className={styles.settingsViewTitle}>Settings</h1>
       </header>
       <section className={styles.settingsViewSection} aria-labelledby="settings-appearance">

@@ -1,3 +1,5 @@
+@use "../../../shared/styles/shell-back-control" as shell;
+
 .workout-editor {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -18,10 +20,14 @@
 
   &__header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
+    grid-template-rows: auto auto;
+    gap: var(--space-2);
     justify-items: stretch;
     width: var(--size-full-percent);
+  }
+
+  &__back {
+    @include shell.shell-back-control;
   }
 
   &__title-field {

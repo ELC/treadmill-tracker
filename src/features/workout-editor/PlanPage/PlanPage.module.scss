@@ -1,3 +1,5 @@
+@use "../../../shared/styles/shell-back-control" as shell;
+
 .workout-plan {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -11,6 +13,10 @@
     grid-template-rows: auto auto;
     row-gap: var(--space-2);
     justify-items: stretch;
+  }
+
+  &__back {
+    @include shell.shell-back-overlay;
   }
 
   &__title {

@@ -92,8 +92,13 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
     return (
       <div className={styles.workoutEditor} data-testid="workout-editor-missing">
         <p className={styles.workoutEditorMessage}>Workout not found.</p>
-        <Link className={styles.workoutEditorSave} to="/plan">
-          Return to planning
+        <Link
+          className={styles.workoutEditorBack}
+          data-testid="workout-editor-back"
+          to="/plan"
+          aria-label="Back to planning"
+        >
+          {SHELL_NAV_CHEVRON_ICON}
         </Link>
       </div>
     );
@@ -253,6 +258,14 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
     <div className={styles.workoutEditor} data-testid="workout-editor">
       <div className={styles.workoutEditorBody}>
         <header className={styles.workoutEditorHeader}>
+          <Link
+            className={styles.workoutEditorBack}
+            data-testid="workout-editor-back"
+            to="/plan"
+            aria-label="Back to planning"
+          >
+            {SHELL_NAV_CHEVRON_ICON}
+          </Link>
           <label className={styles.workoutEditorTitleField}>
             <span className={[styles.workoutEditorFieldHint, styles.workoutEditorFieldHintWorkout].join(" ")}>
               Workout name

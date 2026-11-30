@@ -1,14 +1,28 @@
+@use "../../../shared/styles/shell-back-control" as shell;
+
 .workout-run-shell {
   display: grid;
-  box-sizing: border-box;
+  @include shell.shell-content-column;
   align-self: stretch;
-  justify-self: stretch;
-  inline-size: var(--size-full-percent);
-  max-inline-size: var(--size-content-max);
-  margin-inline: auto;
-  min-inline-size: 0;
-  min-block-size: 0;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-x: clip;
-  grid-template-rows: 1fr;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-3);
+
+  &__header {
+    @include shell.shell-content-child;
+
+    display: grid;
+    grid-template-rows: auto;
+    justify-items: stretch;
+  }
+
+  &__back {
+    @include shell.shell-back-control;
+  }
+
+  &__runner {
+    @include shell.shell-content-child;
+    display: grid;
+    grid-template-rows: 1fr;
+    min-block-size: 0;
+  }
 }

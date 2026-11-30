@@ -12,6 +12,7 @@ import {
 } from "@shared/data";
 
 import { WorkoutPlanListItem } from "../WorkoutPlanListItem/WorkoutPlanListItem.js";
+import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
 
 export function PlanPage(): ReactElement {
   const navigate = useNavigate();
@@ -31,6 +32,14 @@ export function PlanPage(): ReactElement {
 
   const planHeader = (
     <header className={styles.workoutPlanHeader}>
+      <Link
+        className={styles.workoutPlanBack}
+        data-testid="workout-plan-back"
+        to="/"
+        aria-label="Back to home"
+      >
+        {SHELL_NAV_CHEVRON_ICON}
+      </Link>
       <h1 className={styles.workoutPlanTitle}>Workout planning</h1>
       <Link
         className={styles.workoutPlanAdd}
