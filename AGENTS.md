@@ -81,7 +81,8 @@ scratch (e.g. new clone), not after every commit.
   `gap: var(--space-0)`).
 - **Fonts:** UI copy uses `--font-family-base` (`system-ui`); numeric
   displays (timers, speed, incline, stats) use `--font-family-metric`
-  (JetBrains Mono, weight 600 via `jetbrains-mono-font.scss`) plus
+  (JetBrains Mono weight 600 via `@fontsource/jetbrains-mono/600.css` in
+  `main.tsx`) plus
   `font-variant-numeric: tabular-nums`.
 - **Everywhere else** (component `.scss`, `global.scss`): use
   **`var(--token-name)`** only—no magic numbers or ad hoc hex/rgb/hsl.
