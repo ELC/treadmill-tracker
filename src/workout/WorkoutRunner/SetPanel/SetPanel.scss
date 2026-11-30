@@ -45,12 +45,8 @@
     box-sizing: border-box;
     block-size: var(--size-upcoming-panel-min-block);
     min-block-size: var(--size-upcoming-panel-min-block);
-    padding:
-      var(--space-upcoming-offset)
-      var(--space-0)
-      var(--space-upcoming-bottom);
-    border-block-start: var(--border-width-upcoming-separator) solid
-      var(--color-upcoming-separator);
+    padding-block: var(--space-upcoming-offset) var(--space-upcoming-bottom);
+    padding-inline: var(--space-0);
     background: var(--color-surface-upcoming);
     text-align: center;
     --set-panel-upcoming-lead-size: var(--font-size-xl);
@@ -67,6 +63,16 @@
     --set-panel-metric-value-width: var(--size-set-panel-metric-value-width);
     --set-panel-metric-value-text-align: start;
     --set-panel-display-font-weight: var(--font-weight-semibold);
+  }
+
+  &__upcoming-separator {
+    position: absolute;
+    inset-block-start: var(--space-0);
+    inset-inline-start: 50%;
+    inline-size: var(--size-upcoming-separator-inline);
+    block-size: var(--border-width-upcoming-separator);
+    background: var(--color-upcoming-separator);
+    translate: -50% 0;
   }
 
   &__upcoming-head {

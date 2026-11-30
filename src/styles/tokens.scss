@@ -139,6 +139,7 @@
   --space-runner-focus-gap: var(--space-phi-xl);
   --border-width-upcoming-separator: var(--border-width-control);
   --color-upcoming-separator: var(--color-border);
+  --size-upcoming-separator-inline: 68%;
   --space-runner-header-gap: var(--space-phi-sm);
   --space-runner-footer-gap: var(--space-phi-lg);
   --space-runner-title-optical: calc(var(--space-phi-sm) / var(--ratio-phi));
@@ -146,7 +147,7 @@
     var(--size-touch-target) + var(--space-shell-block) - var(--space-2)
   );
   --space-runner-session-timer-margin-block-start: var(--space-1);
-  --space-upcoming-offset: calc(var(--space-phi-xl) + var(--space-phi-sm));
+  --space-upcoming-offset: var(--space-phi-md);
   --space-upcoming-row-gap: var(--space-phi-md);
   --space-upcoming-bottom: var(--space-phi-md);
   --space-upcoming-metrics-gap: var(--space-phi-sm);
