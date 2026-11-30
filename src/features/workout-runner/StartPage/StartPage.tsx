@@ -34,7 +34,12 @@ export function StartPage(): ReactElement {
   );
 
   const pageHeader = (
-    <header className={styles.workoutStartHeader}>{backControl}</header>
+    <header className={styles.workoutStartHeader}>
+      {backControl}
+      <h1 className={styles.workoutStartTitle} data-testid="workout-start-title">
+        Start workout
+      </h1>
+    </header>
   );
 
   return (

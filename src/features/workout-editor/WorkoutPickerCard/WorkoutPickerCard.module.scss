@@ -10,6 +10,7 @@
   border: var(--border-width-divider) solid var(--color-picker-card-border);
   border-radius: var(--radius-home-tile);
   background: var(--gradient-picker-card);
+  background-clip: padding-box;
   box-shadow: var(--shadow-picker-card);
   color: var(--color-text);
   text-decoration: none;
@@ -17,6 +18,17 @@
     background var(--duration-control-press) ease,
     border-color var(--duration-control-press) ease,
     box-shadow var(--duration-control-press) ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    border-color: var(--color-picker-card-border);
+    box-shadow:
+      var(--shadow-picker-card),
+      inset 0 0 0 var(--border-width-control) var(--color-border);
+  }
 
   &:hover {
     border-color: var(--color-picker-card-border-hover);
@@ -27,6 +39,17 @@
     border-color: var(--color-picker-card-border-active);
     background: var(--gradient-picker-card-pressed);
     box-shadow: inset 0 0 0 var(--border-width-divider) var(--color-picker-card-border-active);
+  }
+
+  &--plan {
+    &:hover {
+      border-color: var(--color-picker-card-border);
+    }
+
+    &:active {
+      border-color: var(--color-picker-card-border);
+      box-shadow: var(--shadow-picker-card);
+    }
   }
 
   &__name {

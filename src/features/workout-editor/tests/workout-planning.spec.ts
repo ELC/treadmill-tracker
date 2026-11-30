@@ -38,6 +38,20 @@ async function readStorage(page: Page, key: string): Promise<unknown> {
 }
 
 test.describe("Workout planning", () => {
+  test("plan workout card border stays neutral at rest", async ({ page }) => {
+    await page.goto("/plan");
+    const card = page.getByTestId(`workout-plan-edit-${WorkoutCatalogKeys.Default}`);
+    await expect(card).toBeVisible();
+
+    const cardBorderTopColor = await card.evaluate(
+      (element) => getComputedStyle(element).borderTopColor,
+    );
+    const accentColor = await page.getByTestId("workout-plan-back").evaluate(
+      (element) => getComputedStyle(element).color,
+    );
+    expect(cardBorderTopColor).not.toEqual(accentColor);
+  });
+
   test("plan back control returns to home", async ({ page }) => {
     await page.goto("/plan");
     await expect(page.getByTestId("workout-plan")).toBeVisible();

@@ -18,6 +18,17 @@
     border-color var(--duration-control-press) ease,
     box-shadow var(--duration-control-press) ease;
 
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    border-color: var(--color-picker-card-border);
+    box-shadow:
+      var(--shadow-picker-card),
+      inset 0 0 0 var(--border-width-control) var(--color-border);
+  }
+
   &:hover {
     border-color: var(--color-picker-card-border-hover);
     background: var(--gradient-picker-card-hover);

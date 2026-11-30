@@ -48,7 +48,11 @@ export function WorkoutPlanListItem({
     <li className={styles.workoutPlanItem}>
       <button
         type="button"
-        className={[pickerStyles.workoutPickerCard, styles.workoutPlanItemMain].join(" ")}
+        className={[
+          pickerStyles.workoutPickerCard,
+          pickerStyles.workoutPickerCardPlan,
+          styles.workoutPlanItemMain,
+        ].join(" ")}
         data-testid={`workout-plan-edit-${entry.key}`}
         onClick={handleEdit}
       >

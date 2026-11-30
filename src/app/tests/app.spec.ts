@@ -6,6 +6,7 @@ test.describe("App shell", () => {
     await app.expectReady();
     await page.getByTestId("home-start").click();
     await expect(page.getByTestId("workout-start")).toBeVisible();
+    await expect(page.getByTestId("workout-start-title")).toHaveText("Start workout");
     await page.getByTestId("workout-start-back").click();
     await app.expectReady();
     await expect(page.getByTestId("home-menu")).toBeVisible();
