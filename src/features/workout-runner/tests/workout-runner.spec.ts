@@ -147,6 +147,75 @@ test.describe("Workout runner", () => {
     await expect(workoutRunner.currentSetName).toHaveText("Warm up");
   });
 
+  test("double-tap toggles pause on the runner surface", async ({
+    workoutRunner,
+  }) => {
+    await workoutRunner.expectReady();
+    await expect(workoutRunner.status).toBeHidden();
+
+    await workoutRunner.gestureSurface.evaluate((el) => {
+      const x = 200;
+      const y = 400;
+      const tap = (): void => {
+        const touch = new Touch({
+          identifier: 1,
+          target: el,
+          clientX: x,
+          clientY: y,
+        });
+        el.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            cancelable: true,
+            touches: [touch],
+          }),
+        );
+        el.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            cancelable: true,
+            changedTouches: [touch],
+          }),
+        );
+      };
+      tap();
+      tap();
+    });
+
+    await expect(workoutRunner.status).toHaveText("PAUSED");
+
+    await workoutRunner.gestureSurface.evaluate((el) => {
+      const x = 200;
+      const y = 400;
+      const tap = (): void => {
+        const touch = new Touch({
+          identifier: 1,
+          target: el,
+          clientX: x,
+          clientY: y,
+        });
+        el.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            cancelable: true,
+            touches: [touch],
+          }),
+        );
+        el.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            cancelable: true,
+            changedTouches: [touch],
+          }),
+        );
+      };
+      tap();
+      tap();
+    });
+
+    await expect(workoutRunner.status).toBeHidden();
+  });
+
   test("moves to the next and previous set", async ({ workoutRunner }) => {
     await workoutRunner.expectReady();
 

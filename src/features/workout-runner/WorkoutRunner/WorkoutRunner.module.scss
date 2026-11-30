@@ -3,6 +3,7 @@
   grid-template-rows: 1fr auto;
   grid-template-columns: 1fr;
   gap: var(--space-runner-footer-gap);
+  touch-action: manipulation;
   align-self: stretch;
   inline-size: var(--size-full-percent);
   max-inline-size: var(--size-full-percent);

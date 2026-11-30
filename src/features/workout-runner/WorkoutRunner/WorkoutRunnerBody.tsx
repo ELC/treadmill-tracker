@@ -1,5 +1,5 @@
 import styles from "./WorkoutRunner.module.scss";
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 
 import {
   useWorkoutRunnerSessionControls,
@@ -28,11 +28,16 @@ export function WorkoutRunnerBody({
   sessionStatistics,
   actions,
 }: WorkoutRunnerBodyProps): ReactElement {
-  useWorkoutRunnerSessionControls(snapshot, actions);
+  const gestureSurfaceRef = useRef<HTMLDivElement>(null);
+  useWorkoutRunnerSessionControls(gestureSurfaceRef, snapshot, actions);
 
   return (
     <WorkoutRunnerSessionProvider sessionStatistics={sessionStatistics}>
-      <div className={styles.workoutRunner} data-testid="workout-runner">
+      <div
+        ref={gestureSurfaceRef}
+        className={styles.workoutRunner}
+        data-testid="workout-runner"
+      >
         <div className={styles.workoutRunnerBody}>
           <WorkoutRunnerHeader workout={workout} />
           <WorkoutRunnerFocus snapshot={snapshot} />

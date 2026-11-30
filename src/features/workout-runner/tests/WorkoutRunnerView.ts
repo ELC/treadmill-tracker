@@ -4,6 +4,7 @@ import type { ComponentHandle } from "@tests/support";
 
 export class WorkoutRunnerView implements ComponentHandle {
   readonly root: Locator;
+  readonly gestureSurface: Locator;
   readonly title: Locator;
   readonly setIndicators: Locator;
   readonly status: Locator;
@@ -28,6 +29,7 @@ export class WorkoutRunnerView implements ComponentHandle {
 
   constructor(page: Page) {
     this.root = page.getByTestId("workout-runner");
+    this.gestureSurface = this.root;
     this.title = page.getByTestId("workout-runner-title");
     this.setIndicators = page.getByTestId("workout-set-indicators");
     this.status = page.getByTestId("workout-runner-status");

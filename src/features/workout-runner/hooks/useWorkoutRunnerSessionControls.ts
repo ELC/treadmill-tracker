@@ -1,12 +1,30 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 import {
-  workoutRunnerInvokeNext,
   workoutRunnerInvokePauseToggle,
+  workoutRunnerInvokeNext,
   workoutRunnerInvokePrevious,
 } from "../lib/workoutRunnerSessionControl.js";
 import type { WorkoutSessionSnapshot } from "../models/index.js";
 import type { WorkoutSessionActions } from "./workoutSessionActions.js";
+
+const DOUBLE_TAP_MAX_INTERVAL_MS = 300;
+const DOUBLE_TAP_MAX_DISTANCE_PX = 24;
+
+type TouchPoint = {
+  x: number;
+  y: number;
+};
+
+function distanceBetween(a: TouchPoint, b: TouchPoint): number {
+  const deltaX = a.x - b.x;
+  const deltaY = a.y - b.y;
+  return Math.hypot(deltaX, deltaY);
+}
+
+function touchPointFromTouch(touch: Touch): TouchPoint {
+  return { x: touch.clientX, y: touch.clientY };
+}
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -19,8 +37,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return target.isContentEditable;
 }
 
-/** Keyboard shortcuts for the runner (arrows, space) — same rules as footer controls. */
+/** Keyboard (arrows, space) and double-tap pause on the runner surface — same rules as footer controls. */
 export function useWorkoutRunnerSessionControls(
+  surfaceRef: RefObject<HTMLElement | null>,
   snapshot: WorkoutSessionSnapshot,
   actions: WorkoutSessionActions,
 ): void {
@@ -61,4 +80,48 @@ export function useWorkoutRunnerSessionControls(
       window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    if (!surface) {
+      return;
+    }
+
+    let lastTap: (TouchPoint & { time: number }) | null = null;
+
+    const onTouchEnd = (event: TouchEvent): void => {
+      if (event.changedTouches.length !== 1) {
+        lastTap = null;
+        return;
+      }
+      const endPoint = touchPointFromTouch(event.changedTouches[0]);
+      const currentSnapshot = snapshotRef.current;
+      const currentActions = actionsRef.current;
+
+      const now = event.timeStamp;
+      if (
+        lastTap !== null &&
+        now - lastTap.time <= DOUBLE_TAP_MAX_INTERVAL_MS &&
+        distanceBetween(lastTap, endPoint) <= DOUBLE_TAP_MAX_DISTANCE_PX
+      ) {
+        workoutRunnerInvokePauseToggle(currentSnapshot, currentActions);
+        lastTap = null;
+        return;
+      }
+
+      lastTap = { ...endPoint, time: now };
+    };
+
+    const onTouchCancel = (): void => {
+      lastTap = null;
+    };
+
+    surface.addEventListener("touchend", onTouchEnd, { passive: true });
+    surface.addEventListener("touchcancel", onTouchCancel, { passive: true });
+
+    return () => {
+      surface.removeEventListener("touchend", onTouchEnd);
+      surface.removeEventListener("touchcancel", onTouchCancel);
+    };
+  }, [surfaceRef]);
 }

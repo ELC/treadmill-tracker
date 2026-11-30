@@ -302,7 +302,8 @@ it in `custom-rules.js`, and document it here.
 - **Session UI:** **`WorkoutRunner`** calls exactly two hooks. The runner body
   listens for **ArrowLeft** / **ArrowRight** / **Space** via
   **`useWorkoutRunnerSessionControls`** (same rules as the footer prev / next /
-  pause controls). Touch is not intercepted so the browser can use system back /
+  pause controls). **Double-tap** on the runner surface toggles pause/resume.
+  Horizontal swipes are not intercepted so the browser can use system back /
   forward gestures.
   **`useSessionStatistics(workout)`** is a thin React adapter for
   **`SessionStatisticsController`** (`src/features/workout-runner/session/sessionStatisticsController.ts`):
