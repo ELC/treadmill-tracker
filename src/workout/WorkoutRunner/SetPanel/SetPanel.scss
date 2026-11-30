@@ -49,7 +49,8 @@
       var(--space-upcoming-offset)
       var(--space-0)
       var(--space-upcoming-bottom);
-    border-block-start: var(--border-width-divider) solid var(--color-border-subtle);
+    border-block-start: var(--border-width-upcoming-separator) solid
+      var(--color-upcoming-separator);
     background: var(--color-surface-upcoming);
     text-align: center;
     --set-panel-upcoming-lead-size: var(--font-size-xl);

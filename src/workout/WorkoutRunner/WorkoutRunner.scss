@@ -76,10 +76,10 @@
 
   &__title {
     margin: var(--space-0);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-base);
     font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
-    color: var(--color-text);
+    color: var(--color-text-subtle);
     text-align: center;
     text-wrap: balance;
   }
@@ -107,7 +107,7 @@
     justify-items: center;
     gap: var(--space-paused-letter-gap);
     margin: var(--space-0);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-paused);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-paused-letter);
     color: var(--color-accent);
