@@ -2,21 +2,11 @@
 
 .workout-editor {
   display: grid;
-  grid-template-rows: 1fr auto;
-  grid-template-columns: 1fr;
+  @include shell.shell-content-column;
+  grid-template-rows: auto 1fr auto;
   gap: var(--space-runner-footer-gap);
   align-self: stretch;
-  width: min(var(--size-full-percent), var(--size-content-max));
   min-block-size: 0;
-
-  &__body {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-    min-block-size: 0;
-    width: var(--size-full-percent);
-  }
 
   &__header {
     display: grid;
@@ -25,10 +15,12 @@
     justify-items: stretch;
     width: var(--size-full-percent);
     min-block-size: var(--size-shell-back-target);
+    @include shell.shell-content-child;
   }
 
   &__back {
     @include shell.shell-back-overlay;
+    align-self: start;
   }
 
   &__title-field {
@@ -110,11 +102,11 @@
   }
 
   &__focus {
+    @include shell.shell-content-child;
     display: grid;
     grid-template-rows: 1fr;
     align-content: start;
     justify-items: center;
-    width: var(--size-full-percent);
     min-block-size: 0;
     padding-block-start: var(--space-phi-lg);
   }
@@ -216,10 +208,10 @@
   }
 
   &__footer {
+    @include shell.shell-content-child;
     display: grid;
     grid-template-rows: auto auto auto;
     gap: var(--space-2);
-    width: min(var(--size-full-percent), var(--size-content-max));
   }
 
   &__controls {

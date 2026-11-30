@@ -268,38 +268,36 @@ export function WorkoutEditPage({ mode }: WorkoutEditPageProps): ReactElement {
 
   return (
     <div className={styles.workoutEditor} data-testid="workout-editor">
-      <div className={styles.workoutEditorBody}>
-        <header className={styles.workoutEditorHeader}>
-          <Link
-            className={styles.workoutEditorBack}
-            data-testid="workout-editor-back"
-            to="/plan"
-            aria-label="Back to planning"
-          >
-            {SHELL_NAV_CHEVRON_ICON}
-          </Link>
-          <label className={styles.workoutEditorTitleField}>
-            <span className={[styles.workoutEditorFieldHint, styles.workoutEditorFieldHintWorkout].join(" ")}>
-              Workout name
-            </span>
-            <textarea
-              className={styles.workoutEditorTitleInput}
-              data-testid="workout-editor-name"
-              value={draft.name}
-              rows={1}
-              onChange={(event) => {
-                setDraft((current) => ({ ...current, name: event.target.value }));
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                }
-              }}
-            />
-          </label>
-        </header>
-        <div className={styles.workoutEditorFocus}>{setPanel}</div>
-      </div>
+      <header className={styles.workoutEditorHeader}>
+        <Link
+          className={styles.workoutEditorBack}
+          data-testid="workout-editor-back"
+          to="/plan"
+          aria-label="Back to planning"
+        >
+          {SHELL_NAV_CHEVRON_ICON}
+        </Link>
+        <label className={styles.workoutEditorTitleField}>
+          <span className={[styles.workoutEditorFieldHint, styles.workoutEditorFieldHintWorkout].join(" ")}>
+            Workout name
+          </span>
+          <textarea
+            className={styles.workoutEditorTitleInput}
+            data-testid="workout-editor-name"
+            value={draft.name}
+            rows={1}
+            onChange={(event) => {
+              setDraft((current) => ({ ...current, name: event.target.value }));
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+              }
+            }}
+          />
+        </label>
+      </header>
+      <div className={styles.workoutEditorFocus}>{setPanel}</div>
       <footer className={styles.workoutEditorFooter}>
         <WorkoutEditorSetIndicators
           setCount={draft.sets.length}

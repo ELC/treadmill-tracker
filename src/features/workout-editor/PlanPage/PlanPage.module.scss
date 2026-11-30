@@ -2,21 +2,24 @@
 
 .workout-plan {
   display: grid;
+  @include shell.shell-content-column;
   grid-template-rows: auto 1fr;
   gap: var(--space-3);
-  width: min(var(--size-full-percent), var(--size-content-max));
   min-block-size: 0;
 
   &__header {
+    @include shell.shell-content-child;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     row-gap: var(--space-2);
     justify-items: stretch;
+    min-block-size: var(--size-shell-back-target);
   }
 
   &__back {
     @include shell.shell-back-overlay;
+    align-self: start;
   }
 
   &__title {
