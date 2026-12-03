@@ -1,4 +1,10 @@
-import { WorkoutCatalogKeys } from "@shared/data";
+import {
+  BlinkPreference,
+  SETTINGS_STORAGE_KEY,
+  STORED_SETTINGS_VERSION,
+  ThemePreference,
+  WorkoutCatalogKeys,
+} from "@shared/data";
 import { expect, test } from "./workout-runner.fixture.js";
 
 test.describe("Workout runner", () => {
@@ -214,6 +220,112 @@ test.describe("Workout runner", () => {
     });
 
     await expect(workoutRunner.status).toBeHidden();
+  });
+
+  test("does not highlight metrics on initial load", async ({ workoutRunner }) => {
+    await workoutRunner.expectReady();
+    await workoutRunner.expectNotHighlighted(workoutRunner.currentTime);
+    await workoutRunner.expectNotHighlighted(workoutRunner.currentSpeed);
+    await workoutRunner.expectNotHighlighted(workoutRunner.currentIncline);
+  });
+
+  test("highlights duration and changed speed and incline on next", async ({
+    workoutRunner,
+  }) => {
+    await workoutRunner.expectReady();
+    await workoutRunner.pauseButton.click();
+    await workoutRunner.nextButton.click();
+    await expect(workoutRunner.currentSetName).toHaveText("Interval 1");
+    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
+    await workoutRunner.expectHighlighted(workoutRunner.currentSpeed);
+    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+  });
+
+  test("highlights metrics again on previous", async ({ workoutRunner }) => {
+    await workoutRunner.expectReady();
+    await workoutRunner.pauseButton.click();
+    await workoutRunner.nextButton.click();
+    await workoutRunner.previousButton.click();
+    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
+    await workoutRunner.expectHighlighted(workoutRunner.currentSpeed);
+    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+  });
+
+  test("highlights incline but not speed when only incline changes", async ({
+    page,
+    workoutRunner,
+  }) => {
+    await page.clock.install();
+    await page.goto(
+      `/run?workout=${encodeURIComponent(WorkoutCatalogKeys.ProgressiveInclineWalk60)}`,
+    );
+    await workoutRunner.expectReady();
+    await workoutRunner.pauseButton.click();
+    await workoutRunner.nextButton.click();
+    await expect(workoutRunner.currentSetName).toHaveText("02 Easy 0%");
+
+    await workoutRunner.pauseButton.click();
+    await page.clock.fastForward("00:02:00");
+
+    await expect(workoutRunner.currentSetName).toHaveText("03 Incline 2%");
+    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
+    await workoutRunner.expectNotHighlighted(workoutRunner.currentSpeed);
+    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+  });
+
+  test("applies blink animation when alerts are enabled", async ({
+    workoutRunner,
+  }) => {
+    await workoutRunner.expectReady();
+    await workoutRunner.pauseButton.click();
+    await workoutRunner.nextButton.click();
+
+    const animationName = await workoutRunner.currentTime.evaluate((el) =>
+      getComputedStyle(el).animationName,
+    );
+    expect(animationName).toBe("blink-transition");
+  });
+
+  test("omits blink animation when both alerts are disabled", async ({
+    page,
+    workoutRunner,
+  }) => {
+    await page.addInitScript(
+      ({ key, payload }) => {
+        window.localStorage.setItem(key, payload);
+      },
+      {
+        key: SETTINGS_STORAGE_KEY,
+        payload: JSON.stringify({
+          version: STORED_SETTINGS_VERSION,
+          theme: ThemePreference.Dark,
+          blinkDim: BlinkPreference.Off,
+          blinkAccent: BlinkPreference.Off,
+        }),
+      },
+    );
+    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
+    await workoutRunner.expectReady();
+    await workoutRunner.pauseButton.click();
+    await workoutRunner.nextButton.click();
+
+    const animationName = await workoutRunner.currentTime.evaluate((el) =>
+      getComputedStyle(el).animationName,
+    );
+    expect(animationName).toBe("none");
+  });
+
+  test("pauses highlight animation while session is paused", async ({
+    workoutRunner,
+  }) => {
+    await workoutRunner.expectReady();
+    await workoutRunner.nextButton.click();
+    await workoutRunner.pauseButton.click();
+
+    const playState = await workoutRunner.currentTime.evaluate((el) =>
+      getComputedStyle(el).animationPlayState,
+    );
+    expect(playState).toBe("paused");
   });
 
   test("moves to the next and previous set", async ({ workoutRunner }) => {

@@ -1,0 +1,32 @@
+@keyframes blink-transition {
+  0%,
+  100% {
+    opacity: 1;
+    color: currentcolor;
+  }
+
+  50% {
+    opacity: var(--blink-opacity, 1);
+    color: var(--blink-color, currentcolor);
+  }
+}
+
+:root[data-blink-dim="on"] [data-highlighted="true"] {
+  --blink-opacity: var(--opacity-set-transition-blink-dim);
+}
+
+:root[data-blink-accent="on"] [data-highlighted="true"] {
+  --blink-color: var(--color-blink-accent);
+}
+
+:root:is([data-blink-dim="on"], [data-blink-accent="on"])
+  [data-highlighted="true"] {
+  animation-name: blink-transition;
+  animation-duration: var(--duration-set-transition-blink);
+  animation-timing-function: var(--easing-set-transition-blink);
+  animation-iteration-count: var(--iterations-set-transition-blink);
+}
+
+[data-session-status="paused"] [data-highlighted="true"] {
+  animation-play-state: paused;
+}

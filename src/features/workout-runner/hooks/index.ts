@@ -8,3 +8,4 @@ export { useWorkoutSession } from "./useWorkoutSession.js";
 export type { UseWorkoutSessionReturn } from "./useWorkoutSession.js";
 export { useWorkoutRunnerSessionControls } from "./useWorkoutRunnerSessionControls.js";
 export type { WorkoutSessionActions } from "./workoutSessionActions.js";
+export { useSetTransitionHighlight } from "./useSetTransitionHighlight.js";

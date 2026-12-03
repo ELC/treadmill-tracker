@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import type { ComponentHandle } from "@tests/support";
 
@@ -57,5 +57,13 @@ export class WorkoutRunnerView implements ComponentHandle {
 
   async expectReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
+  }
+
+  async expectHighlighted(locator: Locator): Promise<void> {
+    await expect(locator).toHaveAttribute("data-highlighted", "true");
+  }
+
+  async expectNotHighlighted(locator: Locator): Promise<void> {
+    await expect(locator).not.toHaveAttribute("data-highlighted", "true");
   }
 }

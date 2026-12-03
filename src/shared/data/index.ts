@@ -50,11 +50,20 @@ export {
   type StartWorkoutOption,
 } from "./hooks/index.js";
 export {
-  ThemePreferenceProvider,
-  useThemePreference,
+  SettingsProvider,
+  useSettings,
   ThemePreference,
+  BlinkPreference,
   type ThemePreference as ThemePreferenceValue,
-} from "./ThemePreferenceProvider.js";
+  type BlinkPreference as BlinkPreferenceValue,
+  type AppSettings,
+  type SettingsFacade,
+} from "./SettingsProvider.js";
+export {
+  SETTINGS_STORAGE_KEY,
+  LEGACY_THEME_STORAGE_KEY,
+  STORED_SETTINGS_VERSION,
+} from "./appSettings.js";
 export { workoutStorageController } from "./workoutStorage.js";
 export {
   UNREADABLE_WORKOUT_STORAGE_KEY,

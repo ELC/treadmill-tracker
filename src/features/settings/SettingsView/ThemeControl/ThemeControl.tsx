@@ -2,10 +2,10 @@ import type { ReactElement } from "react";
 
 import styles from "./ThemeControl.module.scss";
 
-import { ThemePreference, useThemePreference } from "@shared/data";
+import { ThemePreference, useSettings } from "@shared/data";
 
 export function ThemeControl(): ReactElement {
-  const { theme, toggleTheme } = useThemePreference();
+  const { theme, toggleTheme } = useSettings();
 
   const isDark = theme === ThemePreference.Dark;
 

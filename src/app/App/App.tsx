@@ -4,10 +4,7 @@ import styles from "./App.module.scss";
 
 import { BrowserRouter } from "react-router-dom";
 
-import {
-  ThemePreferenceProvider,
-  WorkoutDataProvider,
-} from "@shared/data";
+import { SettingsProvider, WorkoutDataProvider } from "@shared/data";
 import { ShellPortalHostProvider, useShellPortalHost } from "@shared/shell";
 
 import { AppRoutes } from "../AppRoutes.js";
@@ -29,13 +26,13 @@ function App(): ReactElement {
     <BrowserRouter
       basename={import.meta.env.BASE_URL.replace(/\/$/, "") || undefined}
     >
-      <ThemePreferenceProvider>
+      <SettingsProvider>
         <WorkoutDataProvider>
           <ShellPortalHostProvider>
             <AppShell />
           </ShellPortalHostProvider>
         </WorkoutDataProvider>
-      </ThemePreferenceProvider>
+      </SettingsProvider>
     </BrowserRouter>
   );
 }

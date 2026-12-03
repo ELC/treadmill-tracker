@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import styles from "./SettingsView.module.scss";
 
+import { RunnerAlertsControl } from "./RunnerAlertsControl/RunnerAlertsControl.js";
 import { ThemeControl } from "./ThemeControl/ThemeControl.js";
 import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
 
@@ -25,6 +26,18 @@ export function SettingsView(): ReactElement {
           Appearance
         </h2>
         <ThemeControl />
+      </section>
+      <section
+        className={styles.settingsViewSection}
+        aria-labelledby="settings-runner-alerts"
+      >
+        <h2
+          id="settings-runner-alerts"
+          className={styles.settingsViewSectionTitle}
+        >
+          Runner alerts
+        </h2>
+        <RunnerAlertsControl />
       </section>
     </div>
   );

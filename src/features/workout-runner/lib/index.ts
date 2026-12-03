@@ -4,3 +4,8 @@ export {
   setIndicatorWindow,
   type SetIndicatorWindow,
 } from "./setIndicatorWindow.js";
+export {
+  SetHighlightMetric,
+  SetTransitionHighlight,
+  type SetHighlightMetric as SetHighlightMetricValue,
+} from "./setTransitionHighlight.js";

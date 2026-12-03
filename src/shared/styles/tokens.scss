@@ -207,6 +207,32 @@
   --size-viewport-min-block: var(--size-viewport-block);
   --size-full-percent: 100%;
   --size-touch-target: 3.25rem;
+  --color-settings-switch-state-on-text: hsl(var(--hue-neutral) 0% 100%);
+  --color-settings-switch-track-on-bg: color-mix(
+    in srgb,
+    var(--color-accent) 78%,
+    var(--color-surface)
+  );
+  --color-settings-switch-thumb-bg: color-mix(
+    in srgb,
+    var(--color-settings-switch-state-on-text) 86%,
+    var(--color-surface-raised)
+  );
+  --color-settings-switch-state-off-bg: color-mix(
+    in srgb,
+    var(--color-surface) 72%,
+    var(--color-border-subtle)
+  );
+  --size-settings-switch-track-inline: 3.5rem;
+  --size-settings-switch-track-block: 1.625rem;
+  --space-settings-switch-thumb-inset: var(--space-1);
+  --size-settings-switch-thumb: 1.125rem;
+  --offset-settings-switch-thumb-off-inline: var(--space-settings-switch-thumb-inset);
+  --offset-settings-switch-thumb-on-inline: calc(
+    var(--size-settings-switch-track-inline) -
+      var(--size-settings-switch-thumb) -
+      var(--space-settings-switch-thumb-inset) * 2
+  );
 
   --radius-panel: 0;
   --radius-control: 0.5rem;
@@ -217,6 +243,11 @@
   --border-width-control-ghost: 0;
   --border-width-divider: 1px;
   --duration-control-press: 0.12s;
+  --duration-set-transition-blink: 1s;
+  --easing-set-transition-blink: ease-in-out;
+  --iterations-set-transition-blink: 3;
+  --opacity-set-transition-blink-dim: 0.6;
+  --color-blink-accent: var(--color-accent);
 
   --color-control-pressed-bg: color-mix(
     in srgb,
