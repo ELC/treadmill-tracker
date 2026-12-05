@@ -77,6 +77,11 @@
     var(--hue-neutral) var(--sat-neutral) var(--l-text-disabled)
   );
   --color-accent: hsl(var(--hue-accent) var(--sat-accent) var(--l-accent));
+  --color-runner-upcoming-metric-change: color-mix(
+    in hsl,
+    var(--color-accent) 76%,
+    var(--color-text)
+  );
   --color-accent-text: hsl(
     var(--hue-accent) var(--sat-accent) var(--l-accent-text)
   );
@@ -119,6 +124,11 @@
   --font-size-2xl: 2.75rem;
   --font-size-paused: clamp(3.5rem, 14vw + 0.75rem, 5.75rem);
   --font-size-display: clamp(4.5rem, 20vw + 0.5rem, 8rem);
+  --font-size-runner-time: clamp(5.5rem, 26vw + 0.5rem, 10rem);
+  --font-size-runner-metric: clamp(2.75rem, 13vw, 4rem);
+  --font-size-runner-metric-label: var(--font-size-lg);
+  --font-size-upcoming-time: var(--font-size-2xl);
+  --font-size-upcoming-metric: var(--font-size-xl);
   --font-size-icon-lg: 2.5rem;
   --font-size-back: 2rem;
   --size-shell-back-target: 4rem;
@@ -160,7 +170,9 @@
   --space-runner-header-margin-block-start: calc(
     var(--size-touch-target) + var(--space-shell-block) - var(--space-2)
   );
-  --space-runner-session-timer-margin-block-start: var(--space-1);
+  --space-runner-session-title-gap: var(--space-1);
+  --space-runner-session-timer-margin-block-start: var(--space-0);
+  --space-runner-session-timer-margin-block-end: var(--space-0);
   --space-upcoming-offset: var(--space-phi-md);
   --space-upcoming-row-gap: var(--space-phi-md);
   --space-upcoming-bottom: var(--space-phi-md);
@@ -172,9 +184,19 @@
     var(--font-size-base) * var(--line-height-stack) +
       var(--font-size-base) * var(--line-height-display)
   );
+  --size-upcoming-panel-content-block: calc(
+    var(--font-size-upcoming-time) * var(--line-height-display) +
+      var(--space-upcoming-row-gap) +
+      var(--font-size-sm) * var(--line-height-stack) +
+      var(--font-size-upcoming-metric) * var(--line-height-display)
+  );
   --size-upcoming-panel-min-block: calc(
     var(--space-upcoming-offset) + var(--size-upcoming-head-min-block) +
       var(--space-upcoming-row-gap) + var(--size-upcoming-metrics-min-block) +
+      var(--space-upcoming-bottom)
+  );
+  --size-upcoming-panel-runner-min-block: calc(
+    var(--space-upcoming-offset) + var(--size-upcoming-panel-content-block) +
       var(--space-upcoming-bottom)
   );
   --size-set-panel-metric-value-width: 4ch;

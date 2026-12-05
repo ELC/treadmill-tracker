@@ -24,10 +24,8 @@ export function CurrentSetPanel({
       className={[setPanelStyles.setPanel, setPanelStyles.setPanelCurrent].join(" ")}
       data-testid="set-panel-current"
       data-session-status={snapshot.status}
+      aria-label={`Current set: ${snapshot.currentSet.name}`}
     >
-      <h2 className={setPanelStyles.setPanelName} data-testid="set-panel-current-name">
-        {snapshot.currentSet.name}
-      </h2>
       <p
         key={durationHighlighted ? highlight.transitionId : undefined}
         className={setPanelStyles.setPanelTime}

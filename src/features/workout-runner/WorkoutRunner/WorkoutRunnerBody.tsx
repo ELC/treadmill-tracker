@@ -38,8 +38,8 @@ export function WorkoutRunnerBody({
         className={styles.workoutRunner}
         data-testid="workout-runner"
       >
+        <WorkoutRunnerHeader workout={workout} />
         <div className={styles.workoutRunnerBody}>
-          <WorkoutRunnerHeader workout={workout} />
           <WorkoutRunnerFocus snapshot={snapshot} />
         </div>
         <WorkoutRunnerFooter

@@ -1,7 +1,6 @@
 import setPanelStyles from "./SetPanel.module.scss";
 import type { ReactElement } from "react";
 
-import { formatDuration } from "../lib/formatDuration.js";
 import {
   formatInclinePercentMetricDisplay,
   formatSpeedKmhMetricDisplay,
@@ -14,47 +13,66 @@ type SetPanelMetricsProps = {
   set: WorkoutSet;
   variant: (typeof SetPanelMetricsVariant)[keyof typeof SetPanelMetricsVariant];
   highlight?: SetTransitionHighlight;
+  accentMetrics?: ReadonlySet<SetHighlightMetric>;
 };
+
+function metricValueClassName(
+  base: string,
+  centered: boolean,
+  accent: boolean,
+): string {
+  const tokens = [base];
+  if (centered) {
+    tokens.push(setPanelStyles.setPanelMetricValueCentered);
+  }
+  if (accent) {
+    tokens.push(setPanelStyles.setPanelMetricValueAccent);
+  }
+  return tokens.join(" ");
+}
 
 export function SetPanelMetrics({
   set,
   variant,
   highlight,
+  accentMetrics,
 }: SetPanelMetricsProps): ReactElement {
   const isCurrent = variant === SetPanelMetricsVariant.Current;
-  const showDuration = variant === SetPanelMetricsVariant.Upcoming;
-  const durationTestId =
-    showDuration ? "set-panel-upcoming-duration" : undefined;
   const speedTestId =
     isCurrent ? "set-panel-current-speed" : "set-panel-upcoming-speed";
   const inclineTestId =
     isCurrent ? "set-panel-current-incline" : "set-panel-upcoming-incline";
-  const durationLabel = formatDuration(set.durationSeconds);
   const speedLabel = formatSpeedKmhMetricDisplay(set.speedKmh);
   const inclineLabel = formatInclinePercentMetricDisplay(set.inclinePercent);
   const speedHighlighted =
     highlight !== undefined && highlight.has(SetHighlightMetric.Speed);
   const inclineHighlighted =
     highlight !== undefined && highlight.has(SetHighlightMetric.Incline);
+  const speedAccent =
+    accentMetrics !== undefined && accentMetrics.has(SetHighlightMetric.Speed);
+  const inclineAccent =
+    accentMetrics !== undefined && accentMetrics.has(SetHighlightMetric.Incline);
+  const speedValueClassName = metricValueClassName(
+    setPanelStyles.setPanelMetricValue,
+    true,
+    speedAccent,
+  );
+  const inclineValueClassName = metricValueClassName(
+    setPanelStyles.setPanelMetricValue,
+    false,
+    inclineAccent,
+  );
 
   return (
     <dl className={setPanelStyles.setPanelMetrics}>
-      <div className={setPanelStyles.setPanelMetric} aria-hidden={!showDuration}>
-        <dt className={setPanelStyles.setPanelMetricName}>Duration</dt>
-        <dd
-          className={setPanelStyles.setPanelMetricValue}
-          data-testid={durationTestId}
-        >
-          {durationLabel}
-        </dd>
-      </div>
       <div className={setPanelStyles.setPanelMetric}>
         <dt className={setPanelStyles.setPanelMetricName}>Speed (km/h)</dt>
         <dd
           key={speedHighlighted ? highlight.transitionId : undefined}
-          className={setPanelStyles.setPanelMetricValue}
+          className={speedValueClassName}
           data-testid={speedTestId}
           {...(speedHighlighted ? { "data-highlighted": "true" } : {})}
+          {...(speedAccent ? { "data-upcoming-change": "true" } : {})}
         >
           {speedLabel}
         </dd>
@@ -63,9 +81,10 @@ export function SetPanelMetrics({
         <dt className={setPanelStyles.setPanelMetricName}>Incline</dt>
         <dd
           key={inclineHighlighted ? highlight.transitionId : undefined}
-          className={setPanelStyles.setPanelMetricValue}
+          className={inclineValueClassName}
           data-testid={inclineTestId}
           {...(inclineHighlighted ? { "data-highlighted": "true" } : {})}
+          {...(inclineAccent ? { "data-upcoming-change": "true" } : {})}
         >
           {inclineLabel}
         </dd>

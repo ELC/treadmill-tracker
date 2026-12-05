@@ -26,6 +26,20 @@ export class SetTransitionHighlight {
     return new SetTransitionHighlight(0, new Set());
   }
 
+  static previewMetricChanges(
+    currentSet: WorkoutSet,
+    upcomingSet: WorkoutSet,
+  ): ReadonlySet<SetHighlightMetric> {
+    const metrics = new Set<SetHighlightMetric>();
+    if (currentSet.speedKmh !== upcomingSet.speedKmh) {
+      metrics.add(SetHighlightMetric.Speed);
+    }
+    if (currentSet.inclinePercent !== upcomingSet.inclinePercent) {
+      metrics.add(SetHighlightMetric.Incline);
+    }
+    return metrics;
+  }
+
   static between(
     previousSet: WorkoutSet,
     nextSet: WorkoutSet,

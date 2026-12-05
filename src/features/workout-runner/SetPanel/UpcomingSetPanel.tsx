@@ -1,6 +1,8 @@
 import setPanelStyles from "./SetPanel.module.scss";
 import type { ReactElement } from "react";
 
+import { formatDuration } from "../lib/formatDuration.js";
+import { SetTransitionHighlight } from "../lib/setTransitionHighlight.js";
 import type { WorkoutSessionSnapshot } from "../models/index.js";
 import { SetPanelMetricsVariant } from "./setPanelMetricsVariant.js";
 import { SetPanelMetrics } from "./SetPanelMetrics.js";
@@ -17,31 +19,39 @@ export function UpcomingSetPanel({
   const upcoming = snapshot.upcoming;
   const hasUpcoming = upcoming !== null;
   const metricsSet = upcoming ?? snapshot.currentSet;
-  const upcomingNameLabel = upcoming?.name ?? "";
+  const panelAriaLabel = hasUpcoming
+    ? `Next set: ${upcoming.name}`
+    : emptyLabel;
+  const durationLabel = formatDuration(metricsSet.durationSeconds);
+  const accentMetrics =
+    hasUpcoming && upcoming !== null
+      ? SetTransitionHighlight.previewMetricChanges(
+          snapshot.currentSet,
+          upcoming,
+        )
+      : undefined;
+
   return (
     <section
       className={[setPanelStyles.setPanel, setPanelStyles.setPanelUpcoming].join(" ")}
       data-testid="set-panel-upcoming"
+      aria-label={panelAriaLabel}
     >
       <div className={setPanelStyles.setPanelUpcomingSeparator} aria-hidden="true" />
-      <div className={setPanelStyles.setPanelUpcomingHead}>
-        <p className={setPanelStyles.setPanelUpcomingLead} aria-hidden={!hasUpcoming}>
-          <span className={setPanelStyles.setPanelHeading}>Next:</span>
-          <span
-            className={setPanelStyles.setPanelUpcomingName}
-            data-testid="set-panel-upcoming-name"
-          >
-            {upcomingNameLabel}
-          </span>
-        </p>
-      </div>
       <div
         className={setPanelStyles.setPanelUpcomingMetrics}
         aria-hidden={!hasUpcoming}
       >
+        <p
+          className={setPanelStyles.setPanelUpcomingTime}
+          data-testid="set-panel-upcoming-duration"
+        >
+          {durationLabel}
+        </p>
         <SetPanelMetrics
           set={metricsSet}
           variant={SetPanelMetricsVariant.Upcoming}
+          accentMetrics={accentMetrics}
         />
       </div>
       <p

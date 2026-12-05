@@ -14,11 +14,18 @@
 
   &__body {
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: 1fr;
     grid-template-columns: 1fr;
-    gap: var(--space-3);
     min-block-size: 0;
     width: var(--size-full-percent);
+  }
+
+  &__shell-name-stack {
+    display: grid;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    gap: var(--space-runner-session-title-gap);
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
   }
 
   &__focus {
@@ -56,7 +63,7 @@
     align-content: start;
     width: var(--size-full-percent);
     padding-block-start: var(--space-0);
-    padding-block-end: var(--space-runner-title-optical);
+    padding-block-end: var(--space-0);
   }
 
   &__title-field {
@@ -95,11 +102,16 @@
   &__session-active-value {
     margin: var(--space-0);
     font-family: var(--font-family-metric);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     line-height: var(--line-height-display);
     color: var(--color-text-muted);
+
+    &--shell {
+      margin-block-start: var(--space-runner-session-timer-margin-block-start);
+      margin-block-end: var(--space-runner-session-timer-margin-block-end);
+    }
   }
 
   &__title {
@@ -110,9 +122,9 @@
     margin: var(--space-0);
     padding-inline: var(--space-2);
     padding-block-start: var(--space-0);
-    padding-block-end: var(--space-2);
+    padding-block-end: var(--space-0);
     font-family: var(--font-family-base);
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-heading);
     color: var(--color-text);

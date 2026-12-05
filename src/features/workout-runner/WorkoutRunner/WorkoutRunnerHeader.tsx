@@ -23,8 +23,22 @@ export function WorkoutRunnerHeader({
 
   const titleSlot = useRunShellTitleSlot();
 
-  const titleField = (
-    <div className={styles.workoutRunnerTitleField}>
+  const shellNameStack = (
+    <div className={styles.workoutRunnerShellNameStack}>
+      <p
+        className={styles.workoutRunnerSessionActive}
+        data-testid="workout-runner-session-elapsed"
+      >
+        <span
+          className={[
+            styles.workoutRunnerSessionActiveValue,
+            styles.workoutRunnerSessionActiveValueShell,
+          ].join(" ")}
+          data-testid="workout-runner-session-elapsed-value"
+        >
+          {sessionElapsedText}
+        </span>
+      </p>
       <h1
         className={styles.workoutRunnerTitle}
         data-testid="workout-runner-title"
@@ -34,25 +48,9 @@ export function WorkoutRunnerHeader({
     </div>
   );
 
-  const titleInShell =
-    titleSlot !== null ? createPortal(titleField, titleSlot) : null;
+  if (titleSlot === null) {
+    return <></>;
+  }
 
-  return (
-    <>
-      {titleInShell}
-      <header className={styles.workoutRunnerHeader}>
-        <p
-          className={styles.workoutRunnerSessionActive}
-          data-testid="workout-runner-session-elapsed"
-        >
-          <span
-            className={styles.workoutRunnerSessionActiveValue}
-            data-testid="workout-runner-session-elapsed-value"
-          >
-            {sessionElapsedText}
-          </span>
-        </p>
-      </header>
-    </>
-  );
+  return createPortal(shellNameStack, titleSlot);
 }

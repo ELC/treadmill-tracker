@@ -8,13 +8,15 @@ export class WorkoutRunnerView implements ComponentHandle {
   readonly title: Locator;
   readonly setIndicators: Locator;
   readonly status: Locator;
-  readonly currentSetName: Locator;
+  readonly currentPanel: Locator;
   readonly currentTime: Locator;
   readonly currentSpeed: Locator;
   readonly currentIncline: Locator;
-  readonly upcomingSetName: Locator;
+  readonly upcomingPanel: Locator;
   readonly upcomingSpeed: Locator;
   readonly upcomingDuration: Locator;
+  readonly upcomingIncline: Locator;
+  readonly upcomingEmpty: Locator;
   readonly sessionElapsed: Locator;
   readonly pauseButton: Locator;
   readonly nextButton: Locator;
@@ -33,13 +35,15 @@ export class WorkoutRunnerView implements ComponentHandle {
     this.title = page.getByTestId("workout-runner-title");
     this.setIndicators = page.getByTestId("workout-set-indicators");
     this.status = page.getByTestId("workout-runner-status");
-    this.currentSetName = page.getByTestId("set-panel-current-name");
+    this.currentPanel = page.getByTestId("set-panel-current");
     this.currentTime = page.getByTestId("set-panel-current-time");
     this.currentSpeed = page.getByTestId("set-panel-current-speed");
     this.currentIncline = page.getByTestId("set-panel-current-incline");
-    this.upcomingSetName = page.getByTestId("set-panel-upcoming-name");
+    this.upcomingPanel = page.getByTestId("set-panel-upcoming");
     this.upcomingSpeed = page.getByTestId("set-panel-upcoming-speed");
     this.upcomingDuration = page.getByTestId("set-panel-upcoming-duration");
+    this.upcomingIncline = page.getByTestId("set-panel-upcoming-incline");
+    this.upcomingEmpty = page.getByTestId("set-panel-upcoming-empty");
     this.sessionElapsed = page.getByTestId("workout-runner-session-elapsed-value");
     this.pauseButton = page.getByTestId("workout-controls-pause");
     this.nextButton = page.getByTestId("workout-controls-next");
@@ -57,6 +61,20 @@ export class WorkoutRunnerView implements ComponentHandle {
 
   async expectReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
+  }
+
+  async expectCurrentSet(name: string): Promise<void> {
+    await expect(this.currentPanel).toHaveAttribute(
+      "aria-label",
+      `Current set: ${name}`,
+    );
+  }
+
+  async expectUpcomingSet(name: string): Promise<void> {
+    await expect(this.upcomingPanel).toHaveAttribute(
+      "aria-label",
+      `Next set: ${name}`,
+    );
   }
 
   async expectHighlighted(locator: Locator): Promise<void> {

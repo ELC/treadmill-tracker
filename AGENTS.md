@@ -329,6 +329,11 @@ it in `custom-rules.js`, and document it here.
   passes **`sessionStatistics`** into **`WorkoutRunnerSessionProvider`**;
   **`useWorkoutRunnerSession()`**
   supplies the header and completion panel from the same aggregates.
+- **Runner set panels:** the runner does not show set names in the UI (only
+  **`aria-label`** on current/upcoming **`SetPanel`** sections; the editor still
+  shows names). The upcoming panel shows centered planned duration on top, then
+  speed and incline (no “Next:” heading); upcoming speed/incline use accent tint
+  when they differ from the current set (`data-upcoming-change`).
 - **Set-transition highlight:** on any change to **`currentSetIndex`** (timer
   advance, Next, Previous), **`useSetTransitionHighlight`** compares the new set to the
   last set shown (not **`snapshot.previous`**). Remaining time always gets
