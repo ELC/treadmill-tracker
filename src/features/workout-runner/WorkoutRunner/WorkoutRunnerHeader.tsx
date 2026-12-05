@@ -4,17 +4,23 @@ import { createPortal } from "react-dom";
 
 import {
   SessionRunStatisticsDisplay,
+  WorkoutSessionStatus,
   type Workout,
+  type WorkoutSessionSnapshot,
 } from "../models/index.js";
+import { IntensityEditIcon } from "../lib/intensityIcons.js";
 import { useRunShellTitleSlot } from "../RunPage/RunShellTitleSlot.js";
+import { useWorkoutRunnerIntensity } from "./WorkoutRunnerIntensityContext.js";
 import { useWorkoutRunnerSession } from "./WorkoutRunnerSessionContext.js";
 
 type WorkoutRunnerHeaderProps = {
   workout: Workout;
+  snapshot: WorkoutSessionSnapshot;
 };
 
 export function WorkoutRunnerHeader({
   workout,
+  snapshot,
 }: WorkoutRunnerHeaderProps): ReactElement {
   const { sessionStatistics } = useWorkoutRunnerSession();
   const { sessionElapsedText } = new SessionRunStatisticsDisplay(
@@ -22,9 +28,27 @@ export function WorkoutRunnerHeader({
   );
 
   const titleSlot = useRunShellTitleSlot();
+  const { editMode } = useWorkoutRunnerIntensity();
+  const showIntensityEdit = snapshot.status !== WorkoutSessionStatus.Finished;
+
+  const intensityEditControl = showIntensityEdit ? (
+    <button
+      type="button"
+      className={styles.workoutRunnerIntensityEdit}
+      data-testid="workout-runner-intensity-edit"
+      aria-label="Edit speed and incline intensity"
+      aria-pressed={editMode.isEditing}
+      onClick={editMode.toggleEditMode}
+    >
+      <span className={styles.workoutRunnerIntensityEditIcon}>
+        <IntensityEditIcon />
+      </span>
+    </button>
+  ) : null;
 
   const shellNameStack = (
-    <div className={styles.workoutRunnerShellNameStack}>
+    <div className={styles.workoutRunnerShellTitleRow}>
+      <div className={styles.workoutRunnerShellNameStack}>
       <p
         className={styles.workoutRunnerSessionActive}
         data-testid="workout-runner-session-elapsed"
@@ -45,6 +69,8 @@ export function WorkoutRunnerHeader({
       >
         {workout.name}
       </h1>
+      </div>
+      {intensityEditControl}
     </div>
   );
 

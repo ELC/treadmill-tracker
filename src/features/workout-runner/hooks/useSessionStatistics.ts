@@ -1,6 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { SessionRunStatistics, type Workout } from "../models/index.js";
+import {
+  SessionRunStatistics,
+  WorkoutIntensity,
+  type Workout,
+} from "../models/index.js";
 import {
   SessionStatisticsController,
   type RecordSessionTransitionInput,
@@ -26,11 +30,14 @@ export type UseSessionStatisticsReturn = SessionStatisticsActions &
  */
 export function useSessionStatistics(
   workout: Workout,
+  intensity: WorkoutIntensity,
 ): UseSessionStatisticsReturn {
   const controller = useMemo(
     () => SessionStatisticsController.forWorkout(workout),
     [workout],
   );
+
+  const controllerRef = useRef(controller);
 
   const [sessionStatistics, setSessionStatistics] = useState(() =>
     SessionRunStatistics.forWorkout(workout),
@@ -42,12 +49,17 @@ export function useSessionStatistics(
     setSessionStatistics(controller.sessionStatistics);
   }
 
+  useLayoutEffect(() => {
+    controllerRef.current = controller;
+    controllerRef.current.applyIntensity(intensity);
+  }, [controller, intensity]);
+
   const recordTransition = useCallback(
     (input: RecordSessionTransitionInput) => {
-      const nextStatistics = controller.recordTransition(input);
+      const nextStatistics = controllerRef.current.recordTransition(input);
       setSessionStatistics(nextStatistics);
     },
-    [controller],
+    [],
   );
 
   const resetStatistics = useCallback(() => {

@@ -20,12 +20,53 @@
     width: var(--size-full-percent);
   }
 
+  &__shell-title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: var(--space-2);
+    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
+  }
+
   &__shell-name-stack {
     display: grid;
     grid-template-rows: auto auto;
     justify-items: center;
     gap: var(--space-runner-session-title-gap);
-    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
+    inline-size: var(--size-full-percent);
+    min-inline-size: 0;
+  }
+
+  &__intensity-edit {
+    display: grid;
+    grid-template-rows: auto;
+    align-content: center;
+    justify-items: center;
+    inline-size: var(--size-touch-target);
+    block-size: var(--size-touch-target);
+    padding: var(--space-0);
+    border: var(--border-width-divider) solid var(--color-border-subtle);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+
+  &__intensity-edit-icon {
+    display: grid;
+    grid-template-rows: max-content;
+    justify-items: center;
+    font-family: var(--font-family-metric);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-stack);
+    letter-spacing: var(--space-0);
   }
 
   &__focus {

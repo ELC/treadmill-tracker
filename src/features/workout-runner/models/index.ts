@@ -11,6 +11,10 @@ export {
 } from "@shared/data";
 export { parseWorkoutSessionSnapshot } from "./parseWorkoutSessionSnapshot.js";
 export {
+  IntensityDirection,
+  WorkoutIntensity,
+} from "./workoutIntensity.js";
+export {
   SessionRunStatistics,
   SessionRunStatisticsDisplay,
   type SecondsCompletedBySet,

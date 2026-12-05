@@ -16,10 +16,22 @@ export const BlinkPreference = {
 export type BlinkPreference =
   (typeof BlinkPreference)[keyof typeof BlinkPreference];
 
+export const IntensityEditTimeout = {
+  Seconds5: "5",
+  Seconds10: "10",
+  Seconds30: "30",
+  Seconds60: "60",
+  Never: "never",
+} as const;
+
+export type IntensityEditTimeout =
+  (typeof IntensityEditTimeout)[keyof typeof IntensityEditTimeout];
+
 export type AppSettings = {
   theme: ThemePreference;
   blinkDim: BlinkPreference;
   blinkAccent: BlinkPreference;
+  intensityEditTimeout: IntensityEditTimeout;
 };
 
 export const STORED_SETTINGS_VERSION = 1;
@@ -32,17 +44,27 @@ const themeSchema = z.enum([ThemePreference.Dark, ThemePreference.Light]);
 
 const blinkSchema = z.enum([BlinkPreference.On, BlinkPreference.Off]);
 
+const intensityEditTimeoutSchema = z.enum([
+  IntensityEditTimeout.Seconds5,
+  IntensityEditTimeout.Seconds10,
+  IntensityEditTimeout.Seconds30,
+  IntensityEditTimeout.Seconds60,
+  IntensityEditTimeout.Never,
+]);
+
 const storedSettingsSchema = z.object({
   version: z.literal(STORED_SETTINGS_VERSION),
   theme: themeSchema,
   blinkDim: blinkSchema,
   blinkAccent: blinkSchema,
+  intensityEditTimeout: intensityEditTimeoutSchema,
 });
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   theme: ThemePreference.Dark,
   blinkDim: BlinkPreference.On,
   blinkAccent: BlinkPreference.On,
+  intensityEditTimeout: IntensityEditTimeout.Seconds30,
 };
 
 function parseTheme(value: unknown): ThemePreference {
@@ -61,6 +83,14 @@ function parseBlink(value: unknown, fallback: BlinkPreference): BlinkPreference 
   return fallback;
 }
 
+function parseIntensityEditTimeout(value: unknown): IntensityEditTimeout {
+  const parsed = intensityEditTimeoutSchema.safeParse(value);
+  if (parsed.success) {
+    return parsed.data;
+  }
+  return DEFAULT_APP_SETTINGS.intensityEditTimeout;
+}
+
 function normalizePartialRecord(value: unknown): AppSettings {
   if (typeof value !== "object" || value === null) {
     return { ...DEFAULT_APP_SETTINGS };
@@ -70,7 +100,18 @@ function normalizePartialRecord(value: unknown): AppSettings {
     theme: parseTheme(record.theme),
     blinkDim: parseBlink(record.blinkDim, DEFAULT_APP_SETTINGS.blinkDim),
     blinkAccent: parseBlink(record.blinkAccent, DEFAULT_APP_SETTINGS.blinkAccent),
+    intensityEditTimeout: parseIntensityEditTimeout(record.intensityEditTimeout),
   };
+}
+
+/** Wall-clock milliseconds for runner intensity edit idle timeout. */
+export function intensityEditTimeoutMs(
+  timeout: IntensityEditTimeout,
+): number | null {
+  if (timeout === IntensityEditTimeout.Never) {
+    return null;
+  }
+  return Number(timeout) * 1000;
 }
 
 function readLegacyTheme(): ThemePreference {

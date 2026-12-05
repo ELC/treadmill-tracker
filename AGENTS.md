@@ -11,7 +11,8 @@ choices, lint rules, or conventions, update this file in the same change.**
   `AppFeature` in [`src/features/index.tsx`](src/features/index.tsx). Workout data
   flows through `@shared/data` hooks only (`useWorkoutList`, `useWorkout`,
   `useSaveWorkout`, `useDeleteWorkout`, `useSettings`). **Settings**
-  lives at `/settings`. App preferences (`theme`, runner blink dim/accent) use
+  lives at `/settings`. App preferences (`theme`, runner blink dim/accent,
+  `intensityEditTimeout` presets) use
   **`SettingsProvider`** / **`useSettings()`** with versioned JSON in
   `localStorage["treadmill-tracker-settings"]` (migrates legacy
   `treadmill-tracker-theme` once). **PWA** via `vite-plugin-pwa`
@@ -255,9 +256,10 @@ it in `custom-rules.js`, and document it here.
 - **Scalars (Zod):** schemas and inferred brands in
   `src/shared/data/models/types.ts` — `uuid5Schema`, `nonEmptyStrSchema`,
   `positiveIntSchema`, `positiveIntOrZeroSchema`, `positiveFloatSchema`,
-  `speedKmhSchema` (non-negative
-  speed; quantized to 0.1 km/h, **0** allowed everywhere including sets and
-  session averages), `inclinePercentSchema` (`.brand()` + `z.infer<>`). Parse at
+  `speedKmhSchema` (planned set speed **1.0–9.9** km/h, quantized to 0.1;
+  see `workoutMetricLimits.ts` and ADR 0001), `inclinePercentSchema` (planned
+  incline **0–20**%, quantized to 0.5). Session elapsed averages stay non-negative
+  only. Parse at
   model boundaries with **`.parse()`**. `Workout` / `WorkoutSet` **names** are
   **`NonEmptyStr`**; **`WorkoutSet.id`** is **`Uuid5`** (`uuid` v5 + fixed namespace
   in `workoutSet.ts` + name). **`Workout.id`** is **`WorkoutId`** (`workoutIdSchema`):
@@ -276,12 +278,15 @@ it in `custom-rules.js`, and document it here.
 - **Active workout:** **`workoutCatalog.ts`** defines **`WorkoutCatalogKeys`**
   (`as const` literal map), **`WorkoutCatalogKey`** (union type), **`WORKOUT_CATALOG`**
   (`Map<WorkoutCatalogKey, Workout>`), **`workoutCatalogKeyFromString`** (URL →
-  key or `null`), and **`workoutFromCatalogKey`**. **`useActiveWorkout`** (in
+  key or `null`), and **`workoutFromCatalogKey`**.   **`useActiveWorkout`** (in
   `src/features/workout-runner/hooks/`) reads **`?workout=<key>`**; missing or unknown keys
   resolve to **`WorkoutCatalogKeys.Default`** and the URL is updated with
-  **`history.replaceState`** so **`?workout=`** is always present. **`WorkoutRunner`**
-  calls **`useActiveWorkout`**
-  then **`useSessionStatistics(workout)`** and **`useWorkoutSession(workout, statisticsActions)`**.
+  **`history.replaceState`** so **`?workout=`** is always present. Optional
+  **`speedIntensity`** and **`inclineIntensity`** query params carry runner
+  **Intensity** (see `GLOSSARY.md`). **`WorkoutRunner`** calls **`useActiveWorkout`**,
+  **`useWorkoutIntensity`**, **`useSessionStatistics(workout, intensity)`**,
+  and **`useWorkoutSession(workout, statisticsActions)`**; **`useIntensityEditMode`**
+  governs pencil edit UI (idle timeout from **`intensityEditTimeout`** in settings).
 - **Data layer:** import workout types and catalog via **`@shared/data`**;
   persisted workouts via **`workoutStorageController`** (`src/shared/data/workoutStorage.ts`),
   using **`storage/localStorage`**, **`storage/json`**, and
@@ -304,13 +309,20 @@ it in `custom-rules.js`, and document it here.
  (bad record, invalid JSON, unknown `version`) is copied to
  `treadmill-tracker-workouts-unreadable` before the next save can drop it. Bump
  **`STORED_WORKOUTS_VERSION`** and keep reading older layouts when the shape changes.
-- **Session UI:** **`WorkoutRunner`** calls exactly two hooks. The runner body
-  listens for **ArrowLeft** / **ArrowRight** / **Space** via
+- **Intensity:** **`WorkoutIntensity`** (`models/workoutIntensity.ts`) applies
+  whole steps to every set's baseline without mutating stored workouts. Each metric
+  checks its own limits (speed/incline caps in `workoutMetricLimits.ts`). A step
+  applies only if at least one set's displayed value changes. **`WorkoutSessionSnapshot.withIntensity`**
+  drives UI; **`SessionStatisticsController`** credits elapsed seconds at the
+  intensity-adjusted speed/incline of the active set.
+- **Session UI:** The runner body listens for **ArrowLeft** / **ArrowRight** /
+  **Space** and **ArrowUp** / **ArrowDown** (combined intensity step) via
   **`useWorkoutRunnerSessionControls`** (same rules as the footer prev / next /
-  pause controls). **Double-tap** on the runner surface toggles pause/resume.
+  pause controls). **Double-tap** on the runner surface toggles pause/resume;
+  **touchend** on **`button`** elements is ignored so stepper taps do not pause.
   Horizontal swipes are not intercepted so the browser can use system back /
   forward gestures.
-  **`useSessionStatistics(workout)`** is a thin React adapter for
+  **`useSessionStatistics(workout, intensity)`** is a thin React adapter for
   **`SessionStatisticsController`** (`src/features/workout-runner/session/sessionStatisticsController.ts`):
   it owns **`sessionStatistics`** as **`SessionRunStatistics`** and exposes
   **`recordTransition`** / **`resetStatistics`**, mirroring **`useWorkoutSession`**'s

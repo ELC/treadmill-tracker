@@ -38,6 +38,7 @@ export function CurrentSetPanel({
         set={snapshot.currentSet}
         variant={SetPanelMetricsVariant.Current}
         highlight={highlight}
+        sessionStatus={snapshot.status}
       />
     </section>
   );

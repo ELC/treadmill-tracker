@@ -13,6 +13,13 @@ test.describe("Settings", () => {
     await expect(page.getByTestId("home-menu")).toBeVisible();
   });
 
+  test("shows intensity edit timeout presets", async ({ settingsPage }) => {
+    await expect(settingsPage.getByTestId("settings-intensity-edit-timeout")).toBeVisible();
+    await expect(
+      settingsPage.getByTestId("settings-intensity-edit-timeout-30"),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("toggles blink dim preference and persists", async ({ page, settingsPage }) => {
     await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
     await expect(page.getByTestId("document-root")).toHaveAttribute(

@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  WORKOUT_INCLINE_PERCENT_MAX,
+  WORKOUT_INCLINE_PERCENT_MIN,
+  WORKOUT_SPEED_KMH_MAX,
+  WORKOUT_SPEED_KMH_MIN,
+} from "./workoutMetricLimits.js";
+
 export const uuid5Schema = z
   .string()
   .uuid()
@@ -45,23 +52,22 @@ export const positiveFloatSchema = z
 
 export type PositiveFloat = z.infer<typeof positiveFloatSchema>;
 
-/** Non-negative speed; 0 or quantized to 0.1 km/h (workout sets and session aggregates). */
+/** Planned set speed, 1.0–9.9 km/h in 0.1 steps. */
 export const speedKmhSchema = z
   .number()
-  .gte(0, "Expected non-negative speed (km/h)")
-  .refine(
-    (value) => value === 0 || isQuantized(value, 0.1),
-    {
-      message: "Speed (km/h) must be zero or a multiple of 0.1",
-    },
-  )
+  .gte(WORKOUT_SPEED_KMH_MIN, "Expected speed at least 1.0 km/h")
+  .lte(WORKOUT_SPEED_KMH_MAX, "Expected speed at most 9.9 km/h")
+  .refine((value) => isQuantized(value, 0.1), {
+    message: "Speed (km/h) must be a multiple of 0.1",
+  })
   .brand("SpeedKmh");
 
 export type SpeedKmh = z.infer<typeof speedKmhSchema>;
 
 export const inclinePercentSchema = z
   .number()
-  .gte(0, "Expected non-negative incline (%)")
+  .gte(WORKOUT_INCLINE_PERCENT_MIN, "Expected non-negative incline (%)")
+  .lte(WORKOUT_INCLINE_PERCENT_MAX, "Expected incline at most 20%")
   .refine((value) => isQuantized(value, 0.5), {
     message: "Incline (%) must be a multiple of 0.5",
   })

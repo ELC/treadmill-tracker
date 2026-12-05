@@ -30,7 +30,7 @@ test.describe("Workout runner", () => {
     await expect(workoutRunner.currentSpeed).toHaveText("5.5");
     await expect(workoutRunner.currentIncline).toHaveText(" 0%");
     await workoutRunner.expectUpcomingSet("Interval 1");
-    await expect(workoutRunner.upcomingSpeed).toHaveText("10.0");
+    await expect(workoutRunner.upcomingSpeed).toHaveText("9.9");
     await expect(workoutRunner.upcomingSpeed).toHaveAttribute(
       "data-upcoming-change",
       "true",
@@ -113,7 +113,7 @@ test.describe("Workout runner", () => {
     await expect(workoutRunner.setIndicators).toBeHidden();
     await expect(workoutRunner.completeTotalTime).toHaveText("0:02");
     await expect(workoutRunner.completeTotalDistance).toHaveText("0.0 km");
-    await expect(workoutRunner.completeAverageSpeed).toHaveText("10.0");
+    await expect(workoutRunner.completeAverageSpeed).toHaveText("9.9");
     await expect(workoutRunner.completeAverageIncline).toHaveText("1.0%");
 
     await workoutRunner.completeRestartButton.click();

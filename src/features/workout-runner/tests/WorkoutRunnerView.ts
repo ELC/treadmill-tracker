@@ -28,6 +28,13 @@ export class WorkoutRunnerView implements ComponentHandle {
   readonly completeAverageIncline: Locator;
   readonly completeBackButton: Locator;
   readonly completeRestartButton: Locator;
+  readonly intensityEditButton: Locator;
+  readonly currentSpeedIntensityUp: Locator;
+  readonly currentSpeedIntensityDown: Locator;
+  readonly currentSpeedIntensityLabel: Locator;
+  readonly currentInclineIntensityUp: Locator;
+  readonly currentInclineIntensityDown: Locator;
+  readonly currentInclineIntensityLabel: Locator;
 
   constructor(page: Page) {
     this.root = page.getByTestId("workout-runner");
@@ -57,6 +64,23 @@ export class WorkoutRunnerView implements ComponentHandle {
     );
     this.completeBackButton = page.getByTestId("workout-complete-back");
     this.completeRestartButton = page.getByTestId("workout-complete-restart");
+    this.intensityEditButton = page.getByTestId("workout-runner-intensity-edit");
+    this.currentSpeedIntensityUp = page.getByTestId("set-panel-current-speed-up");
+    this.currentSpeedIntensityDown = page.getByTestId(
+      "set-panel-current-speed-down",
+    );
+    this.currentSpeedIntensityLabel = page.getByTestId(
+      "set-panel-current-speed-intensity",
+    );
+    this.currentInclineIntensityUp = page.getByTestId(
+      "set-panel-current-incline-up",
+    );
+    this.currentInclineIntensityDown = page.getByTestId(
+      "set-panel-current-incline-down",
+    );
+    this.currentInclineIntensityLabel = page.getByTestId(
+      "set-panel-current-incline-intensity",
+    );
   }
 
   async expectReady(): Promise<void> {

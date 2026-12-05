@@ -16,12 +16,23 @@ import {
   toggleThemePreference,
   writeStoredAppSettings,
   type AppSettings,
+  type IntensityEditTimeout,
   type ThemePreference,
 } from "./appSettings.js";
 import type { SettingsFacade } from "./settingsFacade.js";
 
-export { BlinkPreference, ThemePreference } from "./appSettings.js";
-export type { AppSettings, BlinkPreference as BlinkPreferenceValue, ThemePreference as ThemePreferenceValue } from "./appSettings.js";
+export {
+  BlinkPreference,
+  IntensityEditTimeout,
+  ThemePreference,
+  intensityEditTimeoutMs,
+} from "./appSettings.js";
+export type {
+  AppSettings,
+  BlinkPreference as BlinkPreferenceValue,
+  IntensityEditTimeout as IntensityEditTimeoutValue,
+  ThemePreference as ThemePreferenceValue,
+} from "./appSettings.js";
 export type { SettingsFacade } from "./settingsFacade.js";
 
 type SettingsPatch = (current: AppSettings) => AppSettings;
@@ -77,7 +88,14 @@ export function SettingsProvider({
     }));
   }, [patchSettings]);
 
-  const { theme, blinkDim, blinkAccent } = settings;
+  const setIntensityEditTimeout = useCallback(
+    (intensityEditTimeout: IntensityEditTimeout) => {
+      patchSettings((current) => ({ ...current, intensityEditTimeout }));
+    },
+    [patchSettings],
+  );
+
+  const { theme, blinkDim, blinkAccent, intensityEditTimeout } = settings;
 
   const value = useMemo(
     (): SettingsFacade => ({
@@ -85,14 +103,18 @@ export function SettingsProvider({
       theme,
       blinkDim,
       blinkAccent,
+      intensityEditTimeout,
       setTheme,
       toggleTheme,
       toggleBlinkDim,
       toggleBlinkAccent,
+      setIntensityEditTimeout,
     }),
     [
       blinkAccent,
       blinkDim,
+      intensityEditTimeout,
+      setIntensityEditTimeout,
       setTheme,
       settings,
       theme,

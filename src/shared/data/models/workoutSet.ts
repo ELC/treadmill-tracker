@@ -2,6 +2,10 @@ import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 
 import {
+  clampWorkoutInclinePercent,
+  clampWorkoutSpeedKmh,
+} from "./workoutMetricLimits.js";
+import {
   inclinePercentSchema,
   nonEmptyStrSchema,
   positiveIntSchema,
@@ -34,10 +38,9 @@ export class WorkoutSet {
     this.name = nonEmptyStrSchema.parse(name);
     this.id = uuidv5(this.name, WORKOUT_SET_ID_NAMESPACE) as Uuid5;
     this.durationSeconds = positiveIntSchema.parse(durationSeconds);
-    const roundedSpeed = Math.round(speedKmh * 10) / 10;
-    this.speedKmh = speedKmhSchema.parse(roundedSpeed);
+    this.speedKmh = speedKmhSchema.parse(clampWorkoutSpeedKmh(speedKmh));
     this.inclinePercent = inclinePercentSchema.parse(
-      Math.round(inclinePercent * 2) / 2,
+      clampWorkoutInclinePercent(inclinePercent),
     );
   }
 }

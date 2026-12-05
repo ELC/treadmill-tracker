@@ -1,0 +1,40 @@
+.intensity-edit-timeout-control {
+  display: grid;
+  grid-template-rows: max-content max-content;
+  gap: var(--space-3);
+
+  &__legend {
+    margin: var(--space-0);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-stack);
+    color: var(--color-text-muted);
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  &__option {
+    display: grid;
+    grid-template-rows: max-content;
+    align-content: center;
+    justify-items: center;
+    min-block-size: var(--size-touch-target);
+    padding: var(--space-2);
+    border: var(--border-width-divider) solid var(--color-border-subtle);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    cursor: pointer;
+
+    &--selected {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+}

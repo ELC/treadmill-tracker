@@ -1,4 +1,9 @@
-import type { AppSettings, BlinkPreference, ThemePreference } from "./appSettings.js";
+import type {
+  AppSettings,
+  BlinkPreference,
+  IntensityEditTimeout,
+  ThemePreference,
+} from "./appSettings.js";
 
 export type SettingsFacade = {
   settings: AppSettings;
@@ -9,4 +14,6 @@ export type SettingsFacade = {
   toggleBlinkDim: () => void;
   blinkAccent: BlinkPreference;
   toggleBlinkAccent: () => void;
+  intensityEditTimeout: IntensityEditTimeout;
+  setIntensityEditTimeout: (timeout: IntensityEditTimeout) => void;
 };

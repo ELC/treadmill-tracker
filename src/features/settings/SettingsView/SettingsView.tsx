@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import styles from "./SettingsView.module.scss";
 
+import { IntensityEditTimeoutControl } from "./IntensityEditTimeoutControl/IntensityEditTimeoutControl.js";
 import { RunnerAlertsControl } from "./RunnerAlertsControl/RunnerAlertsControl.js";
 import { ThemeControl } from "./ThemeControl/ThemeControl.js";
 import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
@@ -38,6 +39,18 @@ export function SettingsView(): ReactElement {
           Runner alerts
         </h2>
         <RunnerAlertsControl />
+      </section>
+      <section
+        className={styles.settingsViewSection}
+        aria-labelledby="settings-runner-intensity"
+      >
+        <h2
+          id="settings-runner-intensity"
+          className={styles.settingsViewSectionTitle}
+        >
+          Runner intensity
+        </h2>
+        <IntensityEditTimeoutControl />
       </section>
     </div>
   );

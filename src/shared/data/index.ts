@@ -28,6 +28,14 @@ export {
   type SessionRunAverageSpeedKmh,
   type SessionRunAverageInclinePercent,
   type WorkoutCompletionStats,
+  clampWorkoutInclinePercent,
+  clampWorkoutSpeedKmh,
+  INTENSITY_INCLINE_STEP_PERCENT,
+  INTENSITY_SPEED_STEP_KMH,
+  WORKOUT_INCLINE_PERCENT_MAX,
+  WORKOUT_INCLINE_PERCENT_MIN,
+  WORKOUT_SPEED_KMH_MAX,
+  WORKOUT_SPEED_KMH_MIN,
 } from "./models/index.js";
 export {
   WORKOUT_CATALOG,
@@ -54,6 +62,8 @@ export {
   useSettings,
   ThemePreference,
   BlinkPreference,
+  IntensityEditTimeout,
+  intensityEditTimeoutMs,
   type ThemePreference as ThemePreferenceValue,
   type BlinkPreference as BlinkPreferenceValue,
   type AppSettings,

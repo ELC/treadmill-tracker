@@ -200,6 +200,11 @@
       var(--space-upcoming-bottom)
   );
   --size-set-panel-metric-value-width: 4ch;
+  --size-set-panel-intensity-slot-inline: var(--size-intensity-stepper-compact);
+  --size-set-panel-intensity-slot-block: calc(
+    var(--size-intensity-stepper-compact) * 2 +
+      var(--space-intensity-stepper-gap-compact)
+  );
   --set-panel-metric-letter-spacing: var(--space-0);
   --size-workout-set-indicator-dot: 0.5rem;
   --size-workout-set-indicators-row: var(--size-workout-set-indicator-dot);
@@ -229,6 +234,13 @@
   --size-viewport-min-block: var(--size-viewport-block);
   --size-full-percent: 100%;
   --size-touch-target: 3.25rem;
+  --size-intensity-stepper-regular: var(--size-touch-target);
+  --size-intensity-stepper-compact: 2.25rem;
+  --size-intensity-stepper-icon: var(--font-size-base);
+  --size-intensity-stepper-icon-compact: var(--font-size-sm);
+  --space-intensity-stepper-gap: var(--space-2);
+  --space-intensity-stepper-gap-compact: var(--space-1);
+  --opacity-intensity-stepper-disabled: 0.35;
   --color-settings-switch-state-on-text: hsl(var(--hue-neutral) 0% 100%);
   --color-settings-switch-track-on-bg: color-mix(
     in srgb,

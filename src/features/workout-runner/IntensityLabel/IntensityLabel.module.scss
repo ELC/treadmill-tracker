@@ -1,0 +1,22 @@
+.intensity-label {
+  display: grid;
+  grid-template-rows: max-content;
+  align-self: center;
+  min-inline-size: 2ch;
+  font-family: var(--font-family-metric);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-stack);
+  color: var(--color-accent);
+
+  &--set-panel {
+    min-inline-size: 2.5ch;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-stack);
+  }
+
+  &--hidden {
+    visibility: hidden;
+  }
+}

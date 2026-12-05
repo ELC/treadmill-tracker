@@ -1,4 +1,8 @@
-import { WorkoutSet } from "@shared/data";
+import {
+  clampWorkoutInclinePercent,
+  clampWorkoutSpeedKmh,
+  WorkoutSet,
+} from "@shared/data";
 
 export type WorkoutSetDraft = {
   clientKey: string;
@@ -29,24 +33,22 @@ function parseDraftNumber(raw: string): number | null {
   return parsed;
 }
 
-/** Quantize editor speed input to 0.5 km/h steps (non-negative). */
+/** Quantize editor speed input to 0.1 km/h within planned limits. */
 export function clipSpeedKmhDraftInput(raw: string): string {
   const parsed = parseDraftNumber(raw);
   if (parsed === null) {
     return raw;
   }
-  const clipped = Math.max(0, Math.round(parsed * 2) / 2);
-  return String(clipped);
+  return String(clampWorkoutSpeedKmh(parsed));
 }
 
-/** Quantize editor incline input to whole percents (non-negative). */
+/** Quantize editor incline input to 0.5% within planned limits. */
 export function clipInclinePercentDraftInput(raw: string): string {
   const parsed = parseDraftNumber(raw);
   if (parsed === null) {
     return raw;
   }
-  const clipped = Math.max(0, Math.round(parsed));
-  return String(clipped);
+  return String(clampWorkoutInclinePercent(parsed));
 }
 
 export function newWorkoutSetDraft(index: number): WorkoutSetDraft {

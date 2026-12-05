@@ -7,6 +7,8 @@ import {
   type PositiveIntOrZero,
 } from "@shared/data";
 
+import type { WorkoutIntensity } from "./workoutIntensity.js";
+
 export const WorkoutSessionStatus = {
   Running: "running",
   Paused: "paused",
@@ -50,6 +52,19 @@ export class WorkoutSessionSnapshot {
     this.currentSet = workoutSetSchema.parse(init.currentSet);
     this.previous = workoutSetNullableSchema.parse(init.previous);
     this.upcoming = workoutSetNullableSchema.parse(init.upcoming);
+  }
+
+  withIntensity(intensity: WorkoutIntensity): WorkoutSessionSnapshot {
+    return new WorkoutSessionSnapshot({
+      status: this.status,
+      currentSetIndex: this.currentSetIndex,
+      remainingSeconds: this.remainingSeconds,
+      currentSet: intensity.applyToSet(this.currentSet),
+      previous:
+        this.previous === null ? null : intensity.applyToSet(this.previous),
+      upcoming:
+        this.upcoming === null ? null : intensity.applyToSet(this.upcoming),
+    });
   }
 }
 

@@ -8,7 +8,8 @@ import {
   type PositiveIntOrZero,
   type SessionRunAverageInclinePercent,
   type SessionRunAverageSpeedKmh,
-  type Workout,
+  type   Workout,
+  WorkoutSet,
 } from "@shared/data";
 import type { WorkoutSessionState } from "./workoutSessionState/index.js";
 
@@ -93,8 +94,8 @@ export class SessionRunStatistics {
   }
 
   /** One wall-clock second on the active set (call only from the running timer tick). */
-  withElapsedSecond(activeSetIndex: PositiveIntOrZero): SessionRunStatistics {
-    const set = this.workout.setAt(activeSetIndex);
+  withElapsedSecond(activeSet: WorkoutSet): SessionRunStatistics {
+    const set = activeSet;
     return new SessionRunStatistics(
       this.workout,
       new Map(this.secondsCompletedBySet),
