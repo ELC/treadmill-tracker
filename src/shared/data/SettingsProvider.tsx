@@ -88,6 +88,13 @@ export function SettingsProvider({
     }));
   }, [patchSettings]);
 
+  const toggleKeepScreenAwake = useCallback(() => {
+    patchSettings((current) => ({
+      ...current,
+      keepScreenAwake: toggleBlinkPreference(current.keepScreenAwake),
+    }));
+  }, [patchSettings]);
+
   const setIntensityEditTimeout = useCallback(
     (intensityEditTimeout: IntensityEditTimeout) => {
       patchSettings((current) => ({ ...current, intensityEditTimeout }));
@@ -95,7 +102,8 @@ export function SettingsProvider({
     [patchSettings],
   );
 
-  const { theme, blinkDim, blinkAccent, intensityEditTimeout } = settings;
+  const { theme, blinkDim, blinkAccent, keepScreenAwake, intensityEditTimeout } =
+    settings;
 
   const value = useMemo(
     (): SettingsFacade => ({
@@ -103,23 +111,27 @@ export function SettingsProvider({
       theme,
       blinkDim,
       blinkAccent,
+      keepScreenAwake,
       intensityEditTimeout,
       setTheme,
       toggleTheme,
       toggleBlinkDim,
       toggleBlinkAccent,
+      toggleKeepScreenAwake,
       setIntensityEditTimeout,
     }),
     [
       blinkAccent,
       blinkDim,
       intensityEditTimeout,
+      keepScreenAwake,
       setIntensityEditTimeout,
       setTheme,
       settings,
       theme,
       toggleBlinkAccent,
       toggleBlinkDim,
+      toggleKeepScreenAwake,
       toggleTheme,
     ],
   );

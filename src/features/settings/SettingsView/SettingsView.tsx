@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import styles from "./SettingsView.module.scss";
 
 import { IntensityEditTimeoutControl } from "./IntensityEditTimeoutControl/IntensityEditTimeoutControl.js";
+import { KeepScreenAwakeControl } from "./KeepScreenAwakeControl/KeepScreenAwakeControl.js";
 import { RunnerAlertsControl } from "./RunnerAlertsControl/RunnerAlertsControl.js";
 import { ThemeControl } from "./ThemeControl/ThemeControl.js";
 import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
@@ -39,6 +40,18 @@ export function SettingsView(): ReactElement {
           Runner alerts
         </h2>
         <RunnerAlertsControl />
+      </section>
+      <section
+        className={styles.settingsViewSection}
+        aria-labelledby="settings-runner-session"
+      >
+        <h2
+          id="settings-runner-session"
+          className={styles.settingsViewSectionTitle}
+        >
+          Runner session
+        </h2>
+        <KeepScreenAwakeControl />
       </section>
       <section
         className={styles.settingsViewSection}

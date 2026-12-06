@@ -12,7 +12,7 @@ choices, lint rules, or conventions, update this file in the same change.**
   flows through `@shared/data` hooks only (`useWorkoutList`, `useWorkout`,
   `useSaveWorkout`, `useDeleteWorkout`, `useSettings`). **Settings**
   lives at `/settings`. App preferences (`theme`, runner blink dim/accent,
-  `intensityEditTimeout` presets) use
+  `keepScreenAwake`, `intensityEditTimeout` presets) use
   **`SettingsProvider`** / **`useSettings()`** with versioned JSON in
   `localStorage["treadmill-tracker-settings"]` (migrates legacy
   `treadmill-tracker-theme` once). **PWA** via `vite-plugin-pwa`
@@ -315,6 +315,11 @@ it in `custom-rules.js`, and document it here.
   applies only if at least one set's displayed value changes. **`WorkoutSessionSnapshot.withIntensity`**
   drives UI; **`SessionStatisticsController`** credits elapsed seconds at the
   intensity-adjusted speed/incline of the active set.
+- **Screen wake lock:** When **`keepScreenAwake`** is on (default), **`useScreenWakeLock`**
+  holds the [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API)
+  while **`WorkoutSessionStatus.Running`**; releases on pause, completion, or
+  unmount; re-requests on **`visibilitychange`** when the tab is visible again.
+  Unsupported browsers no-op.
 - **Session UI:** The runner body listens for **ArrowLeft** / **ArrowRight** /
   **Space** and **ArrowUp** / **ArrowDown** (combined intensity step) via
   **`useWorkoutRunnerSessionControls`** (same rules as the footer prev / next /

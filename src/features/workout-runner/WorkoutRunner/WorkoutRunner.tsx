@@ -1,10 +1,11 @@
 import { useEffect, type ReactElement } from "react";
 
-import { useSettings } from "@shared/data";
+import { BlinkPreference, useSettings } from "@shared/data";
 
 import {
   useActiveWorkout,
   useIntensityEditMode,
+  useScreenWakeLock,
   useSessionStatistics,
   useWorkoutIntensity,
   useWorkoutSession,
@@ -21,9 +22,12 @@ export function WorkoutRunner(): ReactElement {
     intensity,
   );
   const { snapshot, ...actions } = useWorkoutSession(workout, statisticsActions);
-  const { intensityEditTimeout } = useSettings();
+  const { intensityEditTimeout, keepScreenAwake } = useSettings();
   const editModeState = useIntensityEditMode(snapshot, intensityEditTimeout);
   const displaySnapshot = snapshot.withIntensity(intensity);
+  const wakeLockEnabled = keepScreenAwake === BlinkPreference.On;
+
+  useScreenWakeLock(wakeLockEnabled, snapshot.status);
 
   useEffect(() => {
     document.title = workout.name;

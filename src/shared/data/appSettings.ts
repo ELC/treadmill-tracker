@@ -31,10 +31,11 @@ export type AppSettings = {
   theme: ThemePreference;
   blinkDim: BlinkPreference;
   blinkAccent: BlinkPreference;
+  keepScreenAwake: BlinkPreference;
   intensityEditTimeout: IntensityEditTimeout;
 };
 
-export const STORED_SETTINGS_VERSION = 1;
+export const STORED_SETTINGS_VERSION = 2;
 
 export const SETTINGS_STORAGE_KEY = "treadmill-tracker-settings";
 
@@ -57,6 +58,7 @@ const storedSettingsSchema = z.object({
   theme: themeSchema,
   blinkDim: blinkSchema,
   blinkAccent: blinkSchema,
+  keepScreenAwake: blinkSchema,
   intensityEditTimeout: intensityEditTimeoutSchema,
 });
 
@@ -64,6 +66,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   theme: ThemePreference.Dark,
   blinkDim: BlinkPreference.On,
   blinkAccent: BlinkPreference.On,
+  keepScreenAwake: BlinkPreference.On,
   intensityEditTimeout: IntensityEditTimeout.Seconds30,
 };
 
@@ -100,6 +103,10 @@ function normalizePartialRecord(value: unknown): AppSettings {
     theme: parseTheme(record.theme),
     blinkDim: parseBlink(record.blinkDim, DEFAULT_APP_SETTINGS.blinkDim),
     blinkAccent: parseBlink(record.blinkAccent, DEFAULT_APP_SETTINGS.blinkAccent),
+    keepScreenAwake: parseBlink(
+      record.keepScreenAwake,
+      DEFAULT_APP_SETTINGS.keepScreenAwake,
+    ),
     intensityEditTimeout: parseIntensityEditTimeout(record.intensityEditTimeout),
   };
 }

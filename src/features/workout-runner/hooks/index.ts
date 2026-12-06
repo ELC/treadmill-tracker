@@ -17,3 +17,4 @@ export type {
 export { IntensityEditMode } from "./intensityEditModeTypes.js";
 export { useIntensityEditMode } from "./useIntensityEditMode.js";
 export type { UseIntensityEditModeReturn } from "./useIntensityEditMode.js";
+export { useScreenWakeLock } from "./useScreenWakeLock.js";

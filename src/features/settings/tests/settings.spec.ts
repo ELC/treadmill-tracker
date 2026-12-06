@@ -45,6 +45,27 @@ test.describe("Settings", () => {
     );
   });
 
+  test("toggles keep screen awake preference and persists", async ({
+    page,
+    settingsPage,
+  }) => {
+    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
+    await expect(
+      page.getByTestId("settings-keep-screen-awake-toggle"),
+    ).toHaveAttribute("aria-checked", "true");
+
+    await page.getByTestId("settings-keep-screen-awake-toggle").click();
+    await expect(
+      page.getByTestId("settings-keep-screen-awake-toggle"),
+    ).toHaveAttribute("aria-checked", "false");
+
+    await page.reload();
+    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
+    await expect(
+      page.getByTestId("settings-keep-screen-awake-toggle"),
+    ).toHaveAttribute("aria-checked", "false");
+  });
+
   test("toggles blink accent preference and persists", async ({
     page,
     settingsPage,

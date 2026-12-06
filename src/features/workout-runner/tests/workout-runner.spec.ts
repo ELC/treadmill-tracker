@@ -42,6 +42,73 @@ test.describe("Workout runner", () => {
     await expect(workoutRunner.upcomingDuration).toHaveText("2:00");
   });
 
+  test("requests screen wake lock while running and releases when paused", async ({
+    page,
+    workoutRunner,
+  }) => {
+    await page.addInitScript(() => {
+      type WakeLockTestState = {
+        active: boolean;
+        requestCount: number;
+        releaseCount: number;
+      };
+      const state: WakeLockTestState = {
+        active: false,
+        requestCount: 0,
+        releaseCount: 0,
+      };
+      Object.defineProperty(navigator, "wakeLock", {
+        configurable: true,
+        value: {
+          request: async () => {
+            state.active = true;
+            state.requestCount += 1;
+            return {
+              released: false,
+              release: async () => {
+                state.active = false;
+                state.releaseCount += 1;
+              },
+              addEventListener: () => {},
+              removeEventListener: () => {},
+            };
+          },
+        },
+      });
+      (window as unknown as { __wakeLockTestState: WakeLockTestState }).__wakeLockTestState =
+        state;
+    });
+    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
+    await workoutRunner.expectReady();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const win = window as Window & {
+            __wakeLockTestState?: { active: boolean; requestCount: number };
+          };
+          return win.__wakeLockTestState?.active === true;
+        }),
+      )
+      .toBe(true);
+
+    await workoutRunner.pauseButton.click();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const win = window as Window & {
+            __wakeLockTestState?: { active: boolean; releaseCount: number };
+          };
+          return (
+            win.__wakeLockTestState?.active === false &&
+            (win.__wakeLockTestState?.releaseCount ?? 0) >= 1
+          );
+        }),
+      )
+      .toBe(true);
+  });
+
   test("keeps counting while timers are suspended (locked screen)", async ({
     page,
     workoutRunner,
