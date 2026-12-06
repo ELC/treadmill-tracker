@@ -12,7 +12,10 @@
     --intensity-stepper-button-size: var(--size-intensity-stepper-compact);
     --intensity-stepper-button-icon-size: var(--size-intensity-stepper-icon-compact);
 
-    gap: var(--space-intensity-stepper-gap-compact);
+    gap: var(
+      --set-panel-intensity-stepper-gap,
+      var(--space-intensity-stepper-gap-compact)
+    );
   }
 
   &__button {
@@ -20,20 +23,27 @@
     grid-template-rows: max-content;
     align-content: center;
     justify-items: center;
+    box-sizing: border-box;
     inline-size: var(--intensity-stepper-button-size);
     block-size: var(--intensity-stepper-button-size);
+    min-inline-size: var(--intensity-stepper-button-size);
+    min-block-size: var(--intensity-stepper-button-size);
     padding: var(--space-0);
-    border: var(--border-width-divider) solid var(--color-border-subtle);
+    border: var(--border-width-divider) solid
+      var(--color-intensity-stepper-button-border);
     border-radius: var(--radius-control);
-    background: var(--color-surface);
+    background: var(--color-intensity-stepper-button-bg);
+    font-family: var(--font-family-base);
     font-size: var(--intensity-stepper-button-icon-size);
-    line-height: var(--line-height-stack);
-    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-display);
+    color: var(--color-intensity-stepper-icon);
     cursor: pointer;
 
     &:disabled {
-      opacity: var(--opacity-intensity-stepper-disabled);
+      color: var(--color-text-disabled);
       cursor: not-allowed;
+      opacity: var(--opacity-intensity-stepper-disabled);
     }
   }
 }

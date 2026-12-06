@@ -7,6 +7,7 @@ import { formatIntensityLabel } from "../lib/formatIntensityLabel.js";
 export const IntensityLabelPresentation = {
   Default: "default",
   SetPanel: "set-panel",
+  MetricTitle: "metric-title",
 } as const;
 
 export type IntensityLabelPresentation =
@@ -27,6 +28,9 @@ function intensityLabelClassName(
   const tokens = [styles.intensityLabel];
   if (presentation === IntensityLabelPresentation.SetPanel) {
     tokens.push(styles.intensityLabelSetPanel);
+  }
+  if (presentation === IntensityLabelPresentation.MetricTitle) {
+    tokens.push(styles.intensityLabelMetricTitle);
   }
   if (steps === 0) {
     tokens.push(styles.intensityLabelHidden);

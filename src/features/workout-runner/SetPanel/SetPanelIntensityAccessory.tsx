@@ -1,10 +1,6 @@
 import setPanelStyles from "./SetPanel.module.scss";
 import type { ReactElement } from "react";
 
-import {
-  IntensityLabel,
-  IntensityLabelPresentation,
-} from "../IntensityLabel/IntensityLabel.js";
 import { IntensityStepper } from "../IntensityStepper/IntensityStepper.js";
 import { IntensityStepperSize } from "../IntensityStepper/intensityStepperSize.js";
 import {
@@ -49,10 +45,6 @@ export function SetPanelIntensityAccessory({
   }
 
   const isSpeed = metric === "speed";
-  const steps = isSpeed ? intensity.speedSteps : intensity.inclineSteps;
-  const testId = isSpeed
-    ? "set-panel-current-speed-intensity"
-    : "set-panel-current-incline-intensity";
   const stepperPrefix = isSpeed
     ? "set-panel-current-speed"
     : "set-panel-current-incline";
@@ -77,17 +69,6 @@ export function SetPanelIntensityAccessory({
 
   return (
     <div className={setPanelStyles.setPanelMetricIntensitySlot}>
-      <div
-        className={layerClassName(!isEditing)}
-        aria-hidden={isEditing}
-      >
-        <IntensityLabel
-          steps={steps}
-          testId={testId}
-          reserveSpace
-          presentation={IntensityLabelPresentation.SetPanel}
-        />
-      </div>
       <div
         className={layerClassName(isEditing)}
         aria-hidden={!isEditing}

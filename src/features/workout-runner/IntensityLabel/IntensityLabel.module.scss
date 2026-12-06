@@ -16,6 +16,12 @@
     line-height: var(--line-height-stack);
   }
 
+  &--metric-title {
+    font-size: inherit;
+    line-height: inherit;
+    min-inline-size: 2ch;
+  }
+
   &--hidden {
     visibility: hidden;
   }

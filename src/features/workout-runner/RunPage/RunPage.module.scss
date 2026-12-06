@@ -28,10 +28,13 @@
     grid-template-rows: auto;
     align-content: center;
     align-self: stretch;
-    justify-items: center;
+    justify-items: stretch;
     justify-self: stretch;
+    box-sizing: border-box;
     inline-size: var(--size-full-percent);
     min-block-size: var(--size-full-percent);
+    min-inline-size: var(--space-0);
+    padding-inline-start: var(--size-shell-back-target);
   }
 
   &__runner {

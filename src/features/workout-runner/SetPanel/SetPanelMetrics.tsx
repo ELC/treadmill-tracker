@@ -1,5 +1,5 @@
 import setPanelStyles from "./SetPanel.module.scss";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import {
   formatInclinePercentMetricDisplay,
@@ -11,8 +11,8 @@ import {
   type WorkoutSet,
 } from "../models/index.js";
 import { SetPanelIntensityAccessory } from "./SetPanelIntensityAccessory.js";
+import { SetPanelMetricTitle } from "./SetPanelMetricTitle.js";
 import { SetPanelMetricsVariant } from "./setPanelMetricsVariant.js";
-
 type SetPanelMetricsProps = {
   set: WorkoutSet;
   variant: (typeof SetPanelMetricsVariant)[keyof typeof SetPanelMetricsVariant];
@@ -34,6 +34,34 @@ function metricValueClassName(
     tokens.push(setPanelStyles.setPanelMetricValueAccent);
   }
   return tokens.join(" ");
+}
+
+type MetricValueRowBodyProps = {
+  showIntensityValueCluster: boolean;
+  sessionStatus: string | undefined;
+  intensityMetric: "speed" | "incline";
+  value: ReactNode;
+};
+
+function MetricValueRowBody({
+  showIntensityValueCluster,
+  sessionStatus,
+  intensityMetric,
+  value,
+}: MetricValueRowBodyProps): ReactNode {
+  if (!showIntensityValueCluster || sessionStatus === undefined) {
+    return value;
+  }
+
+  return (
+    <div className={setPanelStyles.setPanelMetricValueAnchor}>
+      {value}
+      <SetPanelIntensityAccessory
+        metric={intensityMetric}
+        sessionStatus={sessionStatus}
+      />
+    </div>
+  );
 }
 
 export function SetPanelMetrics({
@@ -58,6 +86,12 @@ export function SetPanelMetrics({
     accentMetrics !== undefined && accentMetrics.has(SetHighlightMetric.Speed);
   const inclineAccent =
     accentMetrics !== undefined && accentMetrics.has(SetHighlightMetric.Incline);
+
+  const showIntensityChrome =
+    isCurrent &&
+    sessionStatus !== undefined &&
+    sessionStatus !== WorkoutSessionStatus.Finished;
+
   const speedValueClassName = metricValueClassName(
     setPanelStyles.setPanelMetricValue,
     true,
@@ -65,17 +99,12 @@ export function SetPanelMetrics({
   );
   const inclineValueClassName = metricValueClassName(
     setPanelStyles.setPanelMetricValue,
-    false,
+    true,
     inclineAccent,
   );
 
-  const showIntensitySlot =
-    isCurrent &&
-    sessionStatus !== undefined &&
-    sessionStatus !== WorkoutSessionStatus.Finished;
-
   function metricValueRowClassName(): string {
-    if (!showIntensitySlot) {
+    if (!showIntensityChrome) {
       return setPanelStyles.setPanelMetricValueRow;
     }
     return [
@@ -87,55 +116,57 @@ export function SetPanelMetrics({
   return (
     <dl className={setPanelStyles.setPanelMetrics}>
       <div className={setPanelStyles.setPanelMetric}>
-        <dt className={setPanelStyles.setPanelMetricName}>Speed (km/h)</dt>
+        <SetPanelMetricTitle
+          metric="speed"
+          sessionStatus={sessionStatus}
+          showIntensity={showIntensityChrome}
+        >
+          Speed
+        </SetPanelMetricTitle>
         <dd className={metricValueRowClassName()}>
-          {showIntensitySlot ? (
-            <span
-              className={setPanelStyles.setPanelMetricValueRowBalance}
-              aria-hidden="true"
-            />
-          ) : null}
-          <span
-            key={speedHighlighted ? highlight.transitionId : undefined}
-            className={speedValueClassName}
-            data-testid={speedTestId}
-            {...(speedHighlighted ? { "data-highlighted": "true" } : {})}
-            {...(speedAccent ? { "data-upcoming-change": "true" } : {})}
-          >
-            {speedLabel}
-          </span>
-          {showIntensitySlot && sessionStatus !== undefined ? (
-            <SetPanelIntensityAccessory
-              metric="speed"
-              sessionStatus={sessionStatus}
-            />
-          ) : null}
+          <MetricValueRowBody
+            showIntensityValueCluster={showIntensityChrome}
+            sessionStatus={sessionStatus}
+            intensityMetric="speed"
+            value={
+              <span
+                key={speedHighlighted ? highlight.transitionId : undefined}
+                className={speedValueClassName}
+                data-testid={speedTestId}
+                {...(speedHighlighted ? { "data-highlighted": "true" } : {})}
+                {...(speedAccent ? { "data-upcoming-change": "true" } : {})}
+              >
+                {speedLabel}
+              </span>
+            }
+          />
         </dd>
       </div>
       <div className={setPanelStyles.setPanelMetric}>
-        <dt className={setPanelStyles.setPanelMetricName}>Incline</dt>
+        <SetPanelMetricTitle
+          metric="incline"
+          sessionStatus={sessionStatus}
+          showIntensity={showIntensityChrome}
+        >
+          Incline
+        </SetPanelMetricTitle>
         <dd className={metricValueRowClassName()}>
-          {showIntensitySlot ? (
-            <span
-              className={setPanelStyles.setPanelMetricValueRowBalance}
-              aria-hidden="true"
-            />
-          ) : null}
-          <span
-            key={inclineHighlighted ? highlight.transitionId : undefined}
-            className={inclineValueClassName}
-            data-testid={inclineTestId}
-            {...(inclineHighlighted ? { "data-highlighted": "true" } : {})}
-            {...(inclineAccent ? { "data-upcoming-change": "true" } : {})}
-          >
-            {inclineLabel}
-          </span>
-          {showIntensitySlot && sessionStatus !== undefined ? (
-            <SetPanelIntensityAccessory
-              metric="incline"
-              sessionStatus={sessionStatus}
-            />
-          ) : null}
+          <MetricValueRowBody
+            showIntensityValueCluster={showIntensityChrome}
+            sessionStatus={sessionStatus}
+            intensityMetric="incline"
+            value={
+              <span
+                key={inclineHighlighted ? highlight.transitionId : undefined}
+                className={inclineValueClassName}
+                data-testid={inclineTestId}
+                {...(inclineHighlighted ? { "data-highlighted": "true" } : {})}
+                {...(inclineAccent ? { "data-upcoming-change": "true" } : {})}
+              >
+                {inclineLabel}
+              </span>
+            }
+          />
         </dd>
       </div>
     </dl>

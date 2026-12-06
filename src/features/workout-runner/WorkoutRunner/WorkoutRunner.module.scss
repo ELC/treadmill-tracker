@@ -25,7 +25,9 @@
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: center;
     gap: var(--space-2);
-    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
+    inline-size: var(--size-full-percent);
+    max-inline-size: var(--size-full-percent);
+    min-inline-size: var(--space-0);
   }
 
   &__shell-name-stack {
@@ -34,7 +36,7 @@
     justify-items: center;
     gap: var(--space-runner-session-title-gap);
     inline-size: var(--size-full-percent);
-    min-inline-size: 0;
+    min-inline-size: var(--space-0);
   }
 
   &__intensity-edit {
@@ -131,10 +133,12 @@
 
   &__session-active {
     display: grid;
-    grid-template-columns: min(var(--size-full-percent), var(--size-content-max));
+    grid-template-columns: minmax(0, 1fr);
     justify-content: center;
     justify-items: center;
     margin: var(--space-0);
+    inline-size: var(--size-full-percent);
+    min-inline-size: var(--space-0);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-stack);
     color: var(--color-text-muted);
@@ -159,7 +163,9 @@
     display: grid;
     grid-template-rows: auto;
     place-items: center;
-    inline-size: min(var(--size-full-percent), var(--size-workout-name-field-max));
+    inline-size: var(--size-full-percent);
+    max-inline-size: var(--size-full-percent);
+    min-inline-size: var(--space-0);
     margin: var(--space-0);
     padding-inline: var(--space-2);
     padding-block-start: var(--space-0);
@@ -255,8 +261,9 @@
     }
 
     &--nav {
-      font-size: var(--font-size-lg);
-      color: var(--color-text);
+      font-size: var(--font-size-back);
+      line-height: var(--line-height-display);
+      color: var(--color-runner-arrow-control);
 
       &:disabled {
         color: var(--color-control-nav-text-disabled);
