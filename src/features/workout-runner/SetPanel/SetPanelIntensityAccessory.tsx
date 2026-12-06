@@ -29,7 +29,6 @@ export function SetPanelIntensityAccessory({
   sessionStatus,
 }: SetPanelIntensityAccessoryProps): ReactElement | null {
   const {
-    intensity,
     stepSpeed,
     stepIncline,
     canIncreaseSpeed,

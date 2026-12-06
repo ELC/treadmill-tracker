@@ -205,6 +205,8 @@
   );
   --size-set-panel-metric-value-width: 4ch;
   --space-set-panel-metric-intensity-gap: var(--space-3);
+  --size-intensity-label-min-inline: 2ch;
+  --size-intensity-label-set-panel-min-inline: 2.5ch;
   --size-set-panel-intensity-slot-inline: var(--size-intensity-stepper-compact);
   --size-set-panel-intensity-slot-block: calc(
     var(--size-intensity-stepper-compact) * 2 +

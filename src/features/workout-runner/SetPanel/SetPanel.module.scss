@@ -164,9 +164,7 @@
     display: grid;
     grid-template-rows: max-content;
     align-self: center;
-    font-size: inherit;
-    line-height: inherit;
-    min-inline-size: 2ch;
+    min-inline-size: var(--size-intensity-label-min-inline);
   }
 
   &__metric-value-row {

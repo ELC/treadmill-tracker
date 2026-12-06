@@ -2,7 +2,7 @@
   display: grid;
   grid-template-rows: max-content;
   align-self: center;
-  min-inline-size: 2ch;
+  min-inline-size: var(--size-intensity-label-min-inline);
   font-family: var(--font-family-metric);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -11,15 +11,15 @@
   color: var(--color-accent);
 
   &--set-panel {
-    min-inline-size: 2.5ch;
+    min-inline-size: var(--size-intensity-label-set-panel-min-inline);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-stack);
   }
 
   &--metric-title {
-    font-size: inherit;
-    line-height: inherit;
-    min-inline-size: 2ch;
+    font-size: var(--font-size-runner-metric-label);
+    line-height: var(--line-height-stack);
+    min-inline-size: var(--size-intensity-label-min-inline);
   }
 
   &--hidden {
