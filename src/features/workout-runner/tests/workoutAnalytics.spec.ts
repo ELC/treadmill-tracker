@@ -60,6 +60,40 @@ test.describe("Workout session analytics", () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
+  test("emits workout_set_view for manual next and timer advance", async ({
+    page,
+    workoutRunner,
+  }) => {
+    await page.clock.install();
+    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
+    await workoutRunner.expectReady();
+
+    await workoutRunner.nextButton.click();
+    let layer = await readDataLayer(page);
+    const manualViews = findGtagEventParams(layer, "workout_set_view").filter(
+      (params) =>
+        params.transition_kind === "manual" && params.manual_direction === "next",
+    );
+    expect(manualViews.length).toBeGreaterThanOrEqual(1);
+    expect(manualViews[0]?.set_index).toBe(1);
+
+    await workoutRunner.expectCurrentSet("Interval 1");
+    await page.clock.fastForward("02:05");
+    await expect
+      .poll(async () => {
+        const tickLayer = await readDataLayer(page);
+        return findGtagEventParams(tickLayer, "workout_set_view").filter(
+          (params) => params.transition_kind === "timer",
+        ).length;
+      })
+      .toBeGreaterThanOrEqual(1);
+    layer = await readDataLayer(page);
+    const timerViews = findGtagEventParams(layer, "workout_set_view").filter(
+      (params) => params.transition_kind === "timer",
+    );
+    expect(timerViews.at(-1)?.set_index).toBe(2);
+  });
+
   test("emits workout_abandon when leaving the runner", async ({
     page,
     workoutRunner,

@@ -26,8 +26,10 @@ choices, lint rules, or conventions, update this file in the same change.**
   app start with `original_timestamp` and `replayed` params; turning analytics
   off clears the queue. SPA **`page_view`** on route changes; runner
   **`useWorkoutAnalytics`** emits `workout_start`, `workout_restart`,
-  `workout_complete`, `workout_abandon`, `workout_pause`, `workout_resume`, and
-  `intensity_change` (one per Step). Workout names in events are sanitized
+  `workout_complete`, `workout_abandon`, `workout_pause`, `workout_resume`,
+  `workout_set_view` (on set changes; `transition_kind` `timer` or `manual` with
+  `manual_direction` `next` / `previous`), and `intensity_change` (one per Step).
+  Workout names in events are sanitized
   (trim, collapse whitespace, lowercase, 100-char cap) via
   `sanitizeWorkoutName` in `@shared/services`. **PWA** via `vite-plugin-pwa`
   (web manifest, service worker, installable on mobile). Do not intercept

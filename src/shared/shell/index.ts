@@ -9,10 +9,18 @@ export {
   useAnalytics,
   usePageViewTracking,
 } from "./AnalyticsProvider.js";
-export { AnalyticsEventName, workoutEventBaseParams } from "@shared/services";
+export {
+  AnalyticsEventName,
+  WorkoutSetManualDirection,
+  WorkoutSetTransitionKind,
+  workoutEventBaseParams,
+  workoutSetViewParams,
+} from "@shared/services";
 export type {
   WorkoutAnalyticsSource,
   WorkoutEventBaseInput,
+  WorkoutSetViewParams,
+  WorkoutSetViewTransition,
 } from "@shared/services";
 export {
   ShellPortalHostProvider,

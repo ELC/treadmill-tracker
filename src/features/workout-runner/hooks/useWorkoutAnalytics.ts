@@ -4,7 +4,14 @@ import { workoutCatalogKeyFromString } from "@shared/data";
 import {
   AnalyticsEventName,
   useAnalytics,
+  WorkoutSetManualDirection,
+  WorkoutSetTransitionKind,
   workoutEventBaseParams,
+  workoutSetViewParams,
+} from "@shared/shell";
+import type {
+  WorkoutSetManualDirection as WorkoutSetManualDirectionValue,
+  WorkoutSetViewTransition,
 } from "@shared/shell";
 
 import {
@@ -16,6 +23,10 @@ import {
 } from "../models/index.js";
 
 type WorkoutAnalyticsSourceValue = "catalog" | "custom";
+
+type PendingManualSetTransition = {
+  manualDirection: WorkoutSetManualDirectionValue;
+};
 
 function workoutSourceFromKey(workoutKey: string): WorkoutAnalyticsSourceValue {
   if (workoutCatalogKeyFromString(workoutKey) !== null) {
@@ -30,10 +41,14 @@ export type UseWorkoutAnalyticsInput = {
   snapshot: WorkoutSessionSnapshot;
   intensity: WorkoutIntensity;
   sessionStatistics: SessionRunStatistics;
+  goToNextSet: () => void;
+  goToPreviousSet: () => void;
   restartSession: () => void;
 };
 
 export type UseWorkoutAnalyticsReturn = {
+  goToNextSet: () => void;
+  goToPreviousSet: () => void;
   restartSession: () => void;
 };
 
@@ -41,8 +56,16 @@ export function useWorkoutAnalytics(
   input: UseWorkoutAnalyticsInput,
 ): UseWorkoutAnalyticsReturn {
   const { trackEvent } = useAnalytics();
-  const { workout, workoutKey, snapshot, intensity, sessionStatistics, restartSession } =
-    input;
+  const {
+    workout,
+    workoutKey,
+    snapshot,
+    intensity,
+    sessionStatistics,
+    goToNextSet,
+    goToPreviousSet,
+    restartSession,
+  } = input;
 
   const baseInput = useMemo(() => {
     const completion = workout.completionStats();
@@ -81,6 +104,20 @@ export function useWorkoutAnalytics(
 
   const prevStatusRef = useRef(snapshot.status);
   const intensityTrackedRef = useRef(false);
+  const prevSetIndexRef = useRef(snapshot.currentSetIndex);
+  const setIndexTrackedRef = useRef(false);
+  const pendingManualRef = useRef<PendingManualSetTransition | null>(null);
+  const suppressNextSetViewRef = useRef(false);
+
+  const trackSetView = useCallback(
+    (setIndex: number, transition: WorkoutSetViewTransition) => {
+      trackEvent({
+        name: AnalyticsEventName.WorkoutSetView,
+        params: workoutSetViewParams(baseParams, setIndex, transition),
+      });
+    },
+    [baseParams, trackEvent],
+  );
 
   useEffect(() => {
     trackEvent({
@@ -157,6 +194,41 @@ export function useWorkoutAnalytics(
   ]);
 
   useEffect(() => {
+    const setIndex = snapshot.currentSetIndex;
+    if (!setIndexTrackedRef.current) {
+      setIndexTrackedRef.current = true;
+      prevSetIndexRef.current = setIndex;
+      return;
+    }
+    if (prevSetIndexRef.current === setIndex) {
+      return;
+    }
+
+    if (suppressNextSetViewRef.current) {
+      suppressNextSetViewRef.current = false;
+      prevSetIndexRef.current = setIndex;
+      pendingManualRef.current = null;
+      return;
+    }
+
+    const pendingManual = pendingManualRef.current;
+    pendingManualRef.current = null;
+
+    let transition: WorkoutSetViewTransition;
+    if (pendingManual !== null) {
+      transition = {
+        transitionKind: WorkoutSetTransitionKind.Manual,
+        manualDirection: pendingManual.manualDirection,
+      };
+    } else {
+      transition = { transitionKind: WorkoutSetTransitionKind.Timer };
+    }
+
+    trackSetView(setIndex, transition);
+    prevSetIndexRef.current = setIndex;
+  }, [snapshot.currentSetIndex, trackSetView]);
+
+  useEffect(() => {
     if (!intensityTrackedRef.current) {
       intensityTrackedRef.current = true;
       return;
@@ -178,7 +250,22 @@ export function useWorkoutAnalytics(
     trackEvent,
   ]);
 
+  const wrappedGoToNextSet = useCallback(() => {
+    pendingManualRef.current = {
+      manualDirection: WorkoutSetManualDirection.Next,
+    };
+    goToNextSet();
+  }, [goToNextSet]);
+
+  const wrappedGoToPreviousSet = useCallback(() => {
+    pendingManualRef.current = {
+      manualDirection: WorkoutSetManualDirection.Previous,
+    };
+    goToPreviousSet();
+  }, [goToPreviousSet]);
+
   const wrappedRestart = useCallback(() => {
+    suppressNextSetViewRef.current = true;
     trackEvent({
       name: AnalyticsEventName.WorkoutRestart,
       params: {
@@ -189,5 +276,9 @@ export function useWorkoutAnalytics(
     restartSession();
   }, [baseParams, intensityParams, restartSession, trackEvent]);
 
-  return { restartSession: wrappedRestart };
+  return {
+    goToNextSet: wrappedGoToNextSet,
+    goToPreviousSet: wrappedGoToPreviousSet,
+    restartSession: wrappedRestart,
+  };
 }

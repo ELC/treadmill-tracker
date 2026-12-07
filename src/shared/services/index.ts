@@ -8,11 +8,16 @@ export {
   STORED_ANALYTICS_QUEUE_VERSION,
   sanitizeWorkoutName,
   workoutEventBaseParams,
+  WorkoutSetManualDirection,
+  WorkoutSetTransitionKind,
+  workoutSetViewParams,
   type WorkoutAnalyticsSource,
   type WorkoutEventBaseInput,
   type AnalyticsEventInput,
   type AnalyticsEventParams,
   type QueuedAnalyticsEvent,
+  type WorkoutSetViewParams,
+  type WorkoutSetViewTransition,
 } from "./analytics/index.js";
 export {
   JsonStorageController,

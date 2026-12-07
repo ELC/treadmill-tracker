@@ -31,3 +31,14 @@ export {
   workoutEventBaseParams,
   type WorkoutEventBaseInput,
 } from "./workoutAnalyticsParams.js";
+export {
+  WorkoutSetManualDirection,
+  WorkoutSetTransitionKind,
+  workoutSetViewParams,
+  type WorkoutSetViewManualParams,
+  type WorkoutSetViewManualTransition,
+  type WorkoutSetViewParams,
+  type WorkoutSetViewTimerParams,
+  type WorkoutSetViewTimerTransition,
+  type WorkoutSetViewTransition,
+} from "./workoutSetViewTransition.js";
