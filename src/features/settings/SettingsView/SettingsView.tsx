@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import styles from "./SettingsView.module.scss";
 
+import { AnalyticsControl } from "./AnalyticsControl/AnalyticsControl.js";
 import { IntensityEditTimeoutControl } from "./IntensityEditTimeoutControl/IntensityEditTimeoutControl.js";
 import { KeepScreenAwakeControl } from "./KeepScreenAwakeControl/KeepScreenAwakeControl.js";
 import { RunnerAlertsControl } from "./RunnerAlertsControl/RunnerAlertsControl.js";
@@ -64,6 +65,15 @@ export function SettingsView(): ReactElement {
           Runner intensity
         </h2>
         <IntensityEditTimeoutControl />
+      </section>
+      <section
+        className={styles.settingsViewSection}
+        aria-labelledby="settings-privacy"
+      >
+        <h2 id="settings-privacy" className={styles.settingsViewSectionTitle}>
+          Privacy
+        </h2>
+        <AnalyticsControl />
       </section>
     </div>
   );

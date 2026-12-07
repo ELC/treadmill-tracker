@@ -12,10 +12,24 @@ choices, lint rules, or conventions, update this file in the same change.**
   flows through `@shared/data` hooks only (`useWorkoutList`, `useWorkout`,
   `useSaveWorkout`, `useDeleteWorkout`, `useSettings`). **Settings**
   lives at `/settings`. App preferences (`theme`, runner blink dim/accent,
-  `keepScreenAwake`, `intensityEditTimeout` presets) use
+  `keepScreenAwake`, `allowAnalytics`, `intensityEditTimeout` presets) use
   **`SettingsProvider`** / **`useSettings()`** with versioned JSON in
   `localStorage["treadmill-tracker-settings"]` (migrates legacy
-  `treadmill-tracker-theme` once). **PWA** via `vite-plugin-pwa`
+  `treadmill-tracker-theme` once). **Analytics** (GA4 via `gtag.js`): production
+  Pages builds receive **`VITE_GA_MEASUREMENT_ID`** from the repo variable
+  **`GA_MEASUREMENT_ID`** (see `.github/workflows/pages.yml`). Builds without an
+  ID are inert (no script, Privacy toggle hidden). **`AnalyticsProvider`** /
+  **`useAnalytics()`** in `@shared/shell` load gtag only when the ID is present
+  and **`allowAnalytics`** is on (default on). All sends are fire-and-forget
+  (`trackEvent` never blocks UI). Offline hits queue in
+  `localStorage["treadmill-tracker-analytics-queue"]` and replay on `online` or
+  app start with `original_timestamp` and `replayed` params; turning analytics
+  off clears the queue. SPA **`page_view`** on route changes; runner
+  **`useWorkoutAnalytics`** emits `workout_start`, `workout_restart`,
+  `workout_complete`, `workout_abandon`, `workout_pause`, `workout_resume`, and
+  `intensity_change` (one per Step). Workout names in events are sanitized
+  (trim, collapse whitespace, lowercase, 100-char cap) via
+  `sanitizeWorkoutName` in `@shared/services`. **PWA** via `vite-plugin-pwa`
   (web manifest, service worker, installable on mobile). Do not intercept
   `beforeinstallprompt` with `preventDefault`—that suppresses the browser’s
   native install UI. Regenerate derived icons from `public/icon-source.png` with

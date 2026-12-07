@@ -122,6 +122,27 @@ test.describe("Settings", () => {
     expect(parsed.theme).toBe("light");
   });
 
+  test("toggles allow analytics preference and persists", async ({
+    page,
+    settingsPage,
+  }) => {
+    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
+    await expect(
+      page.getByTestId("settings-allow-analytics-toggle"),
+    ).toHaveAttribute("aria-checked", "true");
+
+    await page.getByTestId("settings-allow-analytics-toggle").click();
+    await expect(
+      page.getByTestId("settings-allow-analytics-toggle"),
+    ).toHaveAttribute("aria-checked", "false");
+
+    await page.reload();
+    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
+    await expect(
+      page.getByTestId("settings-allow-analytics-toggle"),
+    ).toHaveAttribute("aria-checked", "false");
+  });
+
   test("toggles theme and persists after reload", async ({ page, settingsPage }) => {
     await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
     await expect(page.getByTestId("document-root")).toHaveAttribute("data-theme", "dark");

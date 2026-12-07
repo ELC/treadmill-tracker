@@ -18,3 +18,8 @@ export { IntensityEditMode } from "./intensityEditModeTypes.js";
 export { useIntensityEditMode } from "./useIntensityEditMode.js";
 export type { UseIntensityEditModeReturn } from "./useIntensityEditMode.js";
 export { useScreenWakeLock } from "./useScreenWakeLock.js";
+export { useWorkoutAnalytics } from "./useWorkoutAnalytics.js";
+export type {
+  UseWorkoutAnalyticsInput,
+  UseWorkoutAnalyticsReturn,
+} from "./useWorkoutAnalytics.js";

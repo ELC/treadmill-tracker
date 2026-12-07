@@ -23,3 +23,7 @@ _Avoid_: speed offset
 **Incline intensity**:
 The number of **Steps** added to each set's baseline incline.
 _Avoid_: incline offset
+
+**Workout session**:
+One pass through a workout's sets in the runner. It ends when the user finishes, leaves the runner, or restarts. A restart begins a new **Workout session**.
+_Avoid_: run, session (GA uses "session" to mean a visit)

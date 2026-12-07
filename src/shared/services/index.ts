@@ -1,4 +1,20 @@
 export {
+  ANALYTICS_QUEUE_STORAGE_KEY,
+  AnalyticsDispatchController,
+  AnalyticsEventName,
+  GtagAnalytics,
+  NoopAnalytics,
+  OfflineAnalyticsQueue,
+  STORED_ANALYTICS_QUEUE_VERSION,
+  sanitizeWorkoutName,
+  workoutEventBaseParams,
+  type WorkoutAnalyticsSource,
+  type WorkoutEventBaseInput,
+  type AnalyticsEventInput,
+  type AnalyticsEventParams,
+  type QueuedAnalyticsEvent,
+} from "./analytics/index.js";
+export {
   JsonStorageController,
   LocalStorageController,
   StorageEntity,

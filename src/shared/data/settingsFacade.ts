@@ -16,6 +16,8 @@ export type SettingsFacade = {
   toggleBlinkAccent: () => void;
   keepScreenAwake: BlinkPreference;
   toggleKeepScreenAwake: () => void;
+  allowAnalytics: BlinkPreference;
+  toggleAllowAnalytics: () => void;
   intensityEditTimeout: IntensityEditTimeout;
   setIntensityEditTimeout: (timeout: IntensityEditTimeout) => void;
 };

@@ -95,6 +95,13 @@ export function SettingsProvider({
     }));
   }, [patchSettings]);
 
+  const toggleAllowAnalytics = useCallback(() => {
+    patchSettings((current) => ({
+      ...current,
+      allowAnalytics: toggleBlinkPreference(current.allowAnalytics),
+    }));
+  }, [patchSettings]);
+
   const setIntensityEditTimeout = useCallback(
     (intensityEditTimeout: IntensityEditTimeout) => {
       patchSettings((current) => ({ ...current, intensityEditTimeout }));
@@ -102,8 +109,14 @@ export function SettingsProvider({
     [patchSettings],
   );
 
-  const { theme, blinkDim, blinkAccent, keepScreenAwake, intensityEditTimeout } =
-    settings;
+  const {
+    theme,
+    blinkDim,
+    blinkAccent,
+    keepScreenAwake,
+    allowAnalytics,
+    intensityEditTimeout,
+  } = settings;
 
   const value = useMemo(
     (): SettingsFacade => ({
@@ -112,15 +125,18 @@ export function SettingsProvider({
       blinkDim,
       blinkAccent,
       keepScreenAwake,
+      allowAnalytics,
       intensityEditTimeout,
       setTheme,
       toggleTheme,
       toggleBlinkDim,
       toggleBlinkAccent,
       toggleKeepScreenAwake,
+      toggleAllowAnalytics,
       setIntensityEditTimeout,
     }),
     [
+      allowAnalytics,
       blinkAccent,
       blinkDim,
       intensityEditTimeout,
@@ -129,6 +145,7 @@ export function SettingsProvider({
       setTheme,
       settings,
       theme,
+      toggleAllowAnalytics,
       toggleBlinkAccent,
       toggleBlinkDim,
       toggleKeepScreenAwake,

@@ -1,4 +1,5 @@
 import { useEffect, type ReactElement } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { BlinkPreference, useSettings } from "@shared/data";
 
@@ -7,6 +8,7 @@ import {
   useIntensityEditMode,
   useScreenWakeLock,
   useSessionStatistics,
+  useWorkoutAnalytics,
   useWorkoutIntensity,
   useWorkoutSession,
 } from "../hooks/index.js";
@@ -14,6 +16,8 @@ import { WorkoutRunnerBody } from "./WorkoutRunnerBody.js";
 import { WorkoutRunnerPausedOverlay } from "./WorkoutRunnerPausedStatus.js";
 
 export function WorkoutRunner(): ReactElement {
+  const [searchParams] = useSearchParams();
+  const workoutKey = searchParams.get("workout") ?? "";
   const workout = useActiveWorkout();
   const intensityState = useWorkoutIntensity(workout);
   const { intensity } = intensityState;
@@ -21,7 +25,20 @@ export function WorkoutRunner(): ReactElement {
     workout,
     intensity,
   );
-  const { snapshot, ...actions } = useWorkoutSession(workout, statisticsActions);
+  const { snapshot, restartSession: baseRestartSession, ...actions } =
+    useWorkoutSession(workout, statisticsActions);
+  const { restartSession } = useWorkoutAnalytics({
+    workout,
+    workoutKey,
+    snapshot,
+    intensity,
+    sessionStatistics,
+    restartSession: baseRestartSession,
+  });
+  const sessionActions = {
+    ...actions,
+    restartSession,
+  };
   const { intensityEditTimeout, keepScreenAwake } = useSettings();
   const editModeState = useIntensityEditMode(snapshot, intensityEditTimeout);
   const displaySnapshot = snapshot.withIntensity(intensity);
@@ -41,7 +58,7 @@ export function WorkoutRunner(): ReactElement {
         displaySnapshot={displaySnapshot}
         workout={workout}
         sessionStatistics={sessionStatistics}
-        actions={actions}
+        actions={sessionActions}
         intensityState={intensityState}
         editModeState={editModeState}
       />
