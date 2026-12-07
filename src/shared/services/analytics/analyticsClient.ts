@@ -28,8 +28,8 @@ export class GtagAnalytics {
     gtagWindow.dataLayer = gtagWindow.dataLayer ?? [];
     gtagWindow.gtag =
       gtagWindow.gtag ??
-      function gtag(...args: unknown[]): void {
-        gtagWindow.dataLayer.push(args);
+      function gtag(): void {
+        gtagWindow.dataLayer.push(arguments);
       };
 
     const script = document.createElement("script");
@@ -42,10 +42,11 @@ export class GtagAnalytics {
     this.loaded = true;
   }
 
-  pageView(path: string, title: string): void {
+  pageView(path: string, title: string, location: string): void {
     const params: PageViewParams = {
       page_path: path,
       page_title: title,
+      page_location: location,
     };
     this.event("page_view", params);
   }

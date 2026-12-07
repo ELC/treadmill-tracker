@@ -52,7 +52,7 @@ export class AnalyticsDispatchController {
     }
   }
 
-  trackPageView(path: string, title: string): void {
+  trackPageView(path: string, title: string, location: string): void {
     try {
       if (!this.enabled || this.client instanceof NoopAnalytics) {
         return;
@@ -60,12 +60,13 @@ export class AnalyticsDispatchController {
       const params: AnalyticsEventParams = {
         page_path: path,
         page_title: title,
+        page_location: location,
       };
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         this.queue.enqueue("page_view", params);
         return;
       }
-      this.client.pageView(path, title);
+      this.client.pageView(path, title, location);
     } catch {
       // fire-and-forget
     }

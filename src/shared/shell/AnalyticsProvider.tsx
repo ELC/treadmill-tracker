@@ -120,13 +120,13 @@ export function usePageViewTracking(): void {
     if (!available) {
       return;
     }
-    const path = `${location.pathname}${location.search}`;
-    const title = document.title;
+    const path = `${window.location.pathname}${window.location.search}`;
     trackEvent({
       name: AnalyticsEventName.PageView,
       params: {
         page_path: path,
-        page_title: title,
+        page_title: document.title,
+        page_location: window.location.href,
       },
     });
   }, [available, location.pathname, location.search, trackEvent]);

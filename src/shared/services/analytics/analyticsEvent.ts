@@ -56,6 +56,7 @@ export type IntensityChangeParams = WorkoutEventBaseParams & {
 export type PageViewParams = {
   page_path: string;
   page_title: string;
+  page_location: string;
 };
 
 export type AnalyticsEventInput =

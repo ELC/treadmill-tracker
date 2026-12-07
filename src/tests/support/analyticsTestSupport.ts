@@ -26,17 +26,25 @@ export async function readDataLayer(page: Page): Promise<GtagDataLayerEntry[]> {
   });
 }
 
+function gtagSlot(entry: GtagDataLayerEntry, index: number): unknown {
+  if (Array.isArray(entry)) {
+    return entry[index];
+  }
+  if (typeof entry === "object" && entry !== null) {
+    const record = entry as Record<string, unknown>;
+    return record[String(index)];
+  }
+  return undefined;
+}
+
 export function findGtagEventParams(
   dataLayer: GtagDataLayerEntry[],
   eventName: string,
 ): GtagEventParams[] {
   const matches: GtagEventParams[] = [];
   for (const entry of dataLayer) {
-    if (!Array.isArray(entry)) {
-      continue;
-    }
-    if (entry[0] === "event" && entry[1] === eventName) {
-      const paramsUnknown: unknown = entry[2];
+    if (gtagSlot(entry, 0) === "event" && gtagSlot(entry, 1) === eventName) {
+      const paramsUnknown: unknown = gtagSlot(entry, 2);
       if (typeof paramsUnknown === "object" && paramsUnknown !== null) {
         matches.push(paramsUnknown as GtagEventParams);
       }
