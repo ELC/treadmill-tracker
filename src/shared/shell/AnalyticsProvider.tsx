@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   type ReactElement,
   type ReactNode,
@@ -63,8 +64,11 @@ export function AnalyticsProvider({
     [measurementId],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     dispatch.setEnabled(analyticsAllowed && available);
+  }, [analyticsAllowed, available, dispatch]);
+
+  useEffect(() => {
     if (analyticsAllowed && available) {
       dispatch.flushQueue();
     }
