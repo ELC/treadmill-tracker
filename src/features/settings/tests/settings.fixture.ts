@@ -1,16 +1,13 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base } from "@playwright/test";
 
-import type { Page } from "@playwright/test";
+import { SettingsView } from "./SettingsView.js";
 
 type SettingsFixtures = {
-  settingsPage: Page;
+  settings: SettingsView;
 };
 
 export const test = base.extend<SettingsFixtures>({
-  settingsPage: async ({ page }, use) => {
-    await page.goto("/settings");
-    await use(page);
+  settings: async ({ page }, use) => {
+    await use(new SettingsView(page));
   },
 });
-
-export { expect };

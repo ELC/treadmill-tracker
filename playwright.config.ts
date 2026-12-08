@@ -11,8 +11,8 @@ const useSystemChrome = process.env.PW_CHANNEL === "chrome";
 const e2eGaMeasurementId = "G-E2ETEST";
 const devServerCommand =
   process.platform === "win32"
-    ? `set VITE_PWA_DEV=false&& set VITE_GA_MEASUREMENT_ID=${e2eGaMeasurementId}&& npm run dev -- --host 127.0.0.1 --port ${String(devPort)} --strictPort`
-    : `VITE_PWA_DEV=false VITE_GA_MEASUREMENT_ID=${e2eGaMeasurementId} npm run dev -- --host 127.0.0.1 --port ${String(devPort)} --strictPort`;
+    ? `set VITE_PWA_DEV=false&& set VITE_E2E=true&& set VITE_GA_MEASUREMENT_ID=${e2eGaMeasurementId}&& npm run dev -- --host 127.0.0.1 --port ${String(devPort)} --strictPort`
+    : `VITE_PWA_DEV=false VITE_E2E=true VITE_GA_MEASUREMENT_ID=${e2eGaMeasurementId} npm run dev -- --host 127.0.0.1 --port ${String(devPort)} --strictPort`;
 
 const chromiumUse = useSystemChrome
   ? { channel: "chrome" as const, ...devices["Desktop Chrome"] }

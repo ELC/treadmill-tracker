@@ -15,10 +15,28 @@ export {
   type WorkoutEventBaseInput,
   type AnalyticsEventInput,
   type AnalyticsEventParams,
+  type AnalyticsTransport,
   type QueuedAnalyticsEvent,
   type WorkoutSetViewParams,
   type WorkoutSetViewTransition,
 } from "./analytics/index.js";
+export {
+  E2E_HANDLE_KEY,
+  type E2eHandle,
+  type RecordedAnalyticsEvent,
+} from "./e2e/e2eHandle.js";
+export {
+  createAnalyticsTransport,
+  getScreenWakeLock,
+  overrideAnalyticsTransportFactory,
+  overrideScreenWakeLock,
+  type AnalyticsTransportFactory,
+} from "./ports.js";
+export {
+  BrowserScreenWakeLock,
+  type ScreenWakeLock,
+  type WakeLockSentinel,
+} from "./wakeLock/screenWakeLock.js";
 export {
   JsonStorageController,
   LocalStorageController,

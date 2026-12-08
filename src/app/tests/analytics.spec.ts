@@ -5,120 +5,106 @@ import {
   ThemePreference,
   IntensityEditTimeout,
 } from "@shared/data";
-import {
-  ANALYTICS_QUEUE_STORAGE_KEY,
-  blockGoogleTagManager,
-  findGtagEventParams,
-  readDataLayer,
-} from "@tests/support";
 
-import { expect, test } from "./app.fixture.js";
+import { expect, test } from "../../tests/fixtures.js";
 
 test.describe("Analytics", () => {
-  test.beforeEach(async ({ page }) => {
-    await blockGoogleTagManager(page);
-  });
-
-  test("records page_view on route changes", async ({ page, app }) => {
+  test("records page_view on route changes", async ({
+    app,
+    home,
+    settings,
+    analytics,
+  }) => {
     await app.open();
-    await app.expectReady();
-    await page.getByTestId("home-settings").click();
-    await expect(page.getByTestId("settings-view")).toBeVisible();
+    await app.waitUntilReady();
+    await home.open("settings");
+    await settings.waitUntilReady();
 
     await expect
-      .poll(async () => {
-        const layer = await readDataLayer(page);
-        return findGtagEventParams(layer, "page_view").length;
-      })
+      .poll(() => analytics.eventCount("page_view"))
       .toBeGreaterThanOrEqual(2);
   });
 
-  test("does not load gtag when analytics is disabled", async ({ page }) => {
-    let gtagRequestCount = 0;
-    page.on("request", (request) => {
-      if (request.url().includes("googletagmanager.com")) {
-        gtagRequestCount += 1;
-      }
+  test("does not load analytics when it is disabled", async ({
+    app,
+    home,
+    settings,
+    storage,
+    analytics,
+  }) => {
+    await storage.seedJsonBeforeLoad(SETTINGS_STORAGE_KEY, {
+      version: STORED_SETTINGS_VERSION,
+      theme: ThemePreference.Dark,
+      blinkDim: BlinkPreference.On,
+      blinkAccent: BlinkPreference.On,
+      keepScreenAwake: BlinkPreference.On,
+      allowAnalytics: BlinkPreference.Off,
+      intensityEditTimeout: IntensityEditTimeout.Seconds30,
     });
+    await app.open();
+    await home.waitUntilReady();
+    await home.open("settings");
+    await settings.waitUntilReady();
 
-    await page.addInitScript(
-      ({ settingsKey, payload }) => {
-        window.localStorage.setItem(settingsKey, JSON.stringify(payload));
-      },
-      {
-        settingsKey: SETTINGS_STORAGE_KEY,
-        payload: {
-          version: STORED_SETTINGS_VERSION,
-          theme: ThemePreference.Dark,
-          blinkDim: BlinkPreference.On,
-          blinkAccent: BlinkPreference.On,
-          keepScreenAwake: BlinkPreference.On,
-          allowAnalytics: BlinkPreference.Off,
-          intensityEditTimeout: IntensityEditTimeout.Seconds30,
-        },
-      },
-    );
-    await page.goto("/");
-    await expect(page.getByTestId("home-menu")).toBeVisible();
-    await page.getByTestId("home-settings").click();
-    await expect(page.getByTestId("settings-view")).toBeVisible();
+    const eventsBefore = await analytics.totalEventCount();
+    await settings.back();
+    await home.waitUntilReady();
 
-    const layerBefore = await readDataLayer(page);
-    const eventsBefore = layerBefore.length;
-    await page.getByTestId("settings-back").click();
-    const layerAfter = await readDataLayer(page);
-    expect(layerAfter.length).toBe(eventsBefore);
-    expect(gtagRequestCount).toBe(0);
+    const eventsAfter = await analytics.totalEventCount();
+    const loadCount = await analytics.loadCount();
+    const analyticsEnabled = await analytics.isEnabled();
+
+    expect(eventsAfter).toBe(eventsBefore);
+    expect(loadCount).toBe(0);
+    expect(analyticsEnabled).toBe(false);
   });
 
   test("queues events offline and replays with replayed metadata", async ({
-    page,
     app,
+    home,
+    settings,
+    device,
+    analytics,
   }) => {
     await app.open();
-    await app.expectReady();
-    await page.getByTestId("home-settings").click();
-    await expect(page.getByTestId("settings-view")).toBeVisible();
+    await app.waitUntilReady();
+    await home.open("settings");
+    await settings.waitUntilReady();
 
-    await page.context().setOffline(true);
-    await page.getByTestId("settings-back").click();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+    await device.goOffline();
+    await settings.back();
+    await home.waitUntilReady();
 
-    const queuedRaw = await page.evaluate(
-      (key) => window.localStorage.getItem(key),
-      ANALYTICS_QUEUE_STORAGE_KEY,
-    );
-    expect(queuedRaw).not.toBeNull();
+    const queuedWhileOffline = await analytics.hasQueuedEvents();
+    expect(queuedWhileOffline).toBe(true);
 
-    await page.context().setOffline(false);
+    await device.goOnline();
 
     await expect
       .poll(async () => {
-        const layer = await readDataLayer(page);
-        return findGtagEventParams(layer, "page_view").filter(
-          (params) => params.replayed === true,
-        ).length;
+        const pageViews = await analytics.events("page_view");
+        return pageViews.filter((params) => params.replayed === true).length;
       })
       .toBeGreaterThanOrEqual(1);
   });
 
   test("clears the offline queue when analytics is turned off", async ({
-    page,
     app,
+    home,
+    settings,
+    device,
+    analytics,
   }) => {
     await app.open();
-    await app.expectReady();
-    await page.getByTestId("home-settings").click();
-    await page.context().setOffline(true);
-    await page.getByTestId("settings-back").click();
-    await page.context().setOffline(false);
-    await page.getByTestId("home-settings").click();
+    await app.waitUntilReady();
+    await home.open("settings");
+    await device.goOffline();
+    await settings.back();
+    await device.goOnline();
+    await home.open("settings");
 
-    await page.getByTestId("settings-allow-analytics-toggle").click();
-    const queuedRaw = await page.evaluate(
-      (key) => window.localStorage.getItem(key),
-      ANALYTICS_QUEUE_STORAGE_KEY,
-    );
-    expect(queuedRaw).toBeNull();
+    await settings.toggle("allow-analytics");
+    const queuedAfterOptOut = await analytics.hasQueuedEvents();
+    expect(queuedAfterOptOut).toBe(false);
   });
 });

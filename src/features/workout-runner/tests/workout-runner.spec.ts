@@ -5,451 +5,313 @@ import {
   ThemePreference,
   WorkoutCatalogKeys,
 } from "@shared/data";
-import { expect, test } from "./workout-runner.fixture.js";
+
+import { expect, test } from "../../../tests/fixtures.js";
 
 test.describe("Workout runner", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
-    await expect(page).toHaveURL(
-      new RegExp(`/run[?&]workout=${WorkoutCatalogKeys.Default}(?:&|$)`),
-    );
+  test.beforeEach(async ({ device, workoutRunner }) => {
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default);
+    await expect
+      .poll(() => device.path())
+      .toMatch(new RegExp(`/run[?&]workout=${WorkoutCatalogKeys.Default}(?:&|$)`));
+    await workoutRunner.waitUntilReady();
   });
 
   test("shows current and upcoming set settings from the default workout", async ({
     workoutRunner,
   }) => {
-    await workoutRunner.expectReady();
+    await expect
+      .poll(() => workoutRunner.sessionElapsed(), { timeout: 5_000 })
+      .toBe("0:02");
 
-    await expect(workoutRunner.sessionElapsed).toHaveText("0:02", {
-      timeout: 5_000,
-    });
+    const title = await workoutRunner.title();
+    const statusText = await workoutRunner.statusText();
+    const currentSetName = await workoutRunner.currentSetName();
+    const currentSpeed = await workoutRunner.currentSpeed();
+    const currentIncline = await workoutRunner.currentIncline();
+    const upcomingSetName = await workoutRunner.upcomingSetName();
+    const upcomingSpeed = await workoutRunner.upcomingSpeed();
+    const upcomingSpeedChanges = await workoutRunner.doesUpcomingSpeedChange();
+    const upcomingInclineChanges =
+      await workoutRunner.doesUpcomingInclineChange();
+    const upcomingDuration = await workoutRunner.upcomingDuration();
 
-    await expect(workoutRunner.title).toHaveText("Starter intervals");
-    await expect(workoutRunner.status).toBeHidden();
-    await workoutRunner.expectCurrentSet("Warm up");
-    await expect(workoutRunner.currentSpeed).toHaveText("5.5");
-    await expect(workoutRunner.currentIncline).toHaveText(" 0%");
-    await workoutRunner.expectUpcomingSet("Interval 1");
-    await expect(workoutRunner.upcomingSpeed).toHaveText("9.9");
-    await expect(workoutRunner.upcomingSpeed).toHaveAttribute(
-      "data-upcoming-change",
-      "true",
-    );
-    await expect(workoutRunner.upcomingIncline).toHaveAttribute(
-      "data-upcoming-change",
-      "true",
-    );
-    await expect(workoutRunner.upcomingDuration).toHaveText("2:00");
+    expect(title).toBe("Starter intervals");
+    expect(statusText).toBeNull();
+    expect(currentSetName).toBe("Warm up");
+    expect(currentSpeed).toBe("5.5");
+    expect(currentIncline).toBe(" 0%");
+    expect(upcomingSetName).toBe("Interval 1");
+    expect(upcomingSpeed).toBe("9.9");
+    expect(upcomingSpeedChanges).toBe(true);
+    expect(upcomingInclineChanges).toBe(true);
+    expect(upcomingDuration).toBe("2:00");
   });
 
   test("requests screen wake lock while running and releases when paused", async ({
-    page,
+    wakeLock,
     workoutRunner,
   }) => {
-    await page.addInitScript(() => {
-      type WakeLockTestState = {
-        active: boolean;
-        requestCount: number;
-        releaseCount: number;
-      };
-      const state: WakeLockTestState = {
-        active: false,
-        requestCount: 0,
-        releaseCount: 0,
-      };
-      Object.defineProperty(navigator, "wakeLock", {
-        configurable: true,
-        value: {
-          request: async () => {
-            state.active = true;
-            state.requestCount += 1;
-            return {
-              released: false,
-              release: async () => {
-                state.active = false;
-                state.releaseCount += 1;
-              },
-              addEventListener: () => {},
-              removeEventListener: () => {},
-            };
-          },
-        },
-      });
-      (window as unknown as { __wakeLockTestState: WakeLockTestState }).__wakeLockTestState =
-        state;
-    });
-    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
-    await workoutRunner.expectReady();
+    await expect.poll(() => wakeLock.isHeld()).toBe(true);
 
-    await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const win = window as Window & {
-            __wakeLockTestState?: { active: boolean; requestCount: number };
-          };
-          return win.__wakeLockTestState?.active === true;
-        }),
-      )
-      .toBe(true);
+    await workoutRunner.pause();
 
-    await workoutRunner.pauseButton.click();
-
-    await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const win = window as Window & {
-            __wakeLockTestState?: { active: boolean; releaseCount: number };
-          };
-          return (
-            win.__wakeLockTestState?.active === false &&
-            (win.__wakeLockTestState?.releaseCount ?? 0) >= 1
-          );
-        }),
-      )
-      .toBe(true);
+    await expect.poll(() => wakeLock.isHeld()).toBe(false);
+    await expect.poll(() => wakeLock.releaseCount()).toBeGreaterThanOrEqual(1);
   });
 
   test("keeps counting while timers are suspended (locked screen)", async ({
-    page,
+    device,
     workoutRunner,
   }) => {
-    await page.clock.install();
-    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
-    await workoutRunner.expectReady();
+    await device.installClock();
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default);
+    await workoutRunner.waitUntilReady();
 
-    // Fires each due timer at most once, like a closed lid or locked phone.
-    await page.clock.fastForward("10:00");
+    await device.fastForwardClock("10:00");
 
-    await workoutRunner.expectCurrentSet("Interval 2");
-    await expect(workoutRunner.sessionElapsed).toHaveText(/^10:0\d$/);
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Interval 2");
+    await expect.poll(() => workoutRunner.sessionElapsed()).toMatch(/^10:0\d$/);
   });
 
   test("shows set indicators above session controls", async ({
     workoutRunner,
-    page,
   }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
+    await workoutRunner.pause();
 
-    await expect(workoutRunner.setIndicators).toBeVisible();
-    await expect(page.getByTestId("workout-set-indicator-0")).toHaveAttribute(
-      "data-indicator-state",
-      "current",
-    );
-    await expect(page.getByTestId("workout-set-indicator-4")).toHaveAttribute(
-      "data-indicator-state",
-      "upcoming",
-    );
+    const indicatorsVisible = await workoutRunner.areSetIndicatorsVisible();
+    const firstIndicator = await workoutRunner.setIndicatorState(0);
+    const lastIndicator = await workoutRunner.setIndicatorState(4);
+    expect(indicatorsVisible).toBe(true);
+    expect(firstIndicator).toBe("current");
+    expect(lastIndicator).toBe("upcoming");
 
-    await workoutRunner.nextButton.click();
-    await expect(page.getByTestId("workout-set-indicator-0")).toHaveAttribute(
-      "data-indicator-state",
-      "completed",
-    );
-    await expect(page.getByTestId("workout-set-indicator-1")).toHaveAttribute(
-      "data-indicator-state",
-      "current",
-    );
+    await workoutRunner.next();
+    await expect.poll(() => workoutRunner.setIndicatorState(0)).toBe("completed");
+    await expect.poll(() => workoutRunner.setIndicatorState(1)).toBe("current");
   });
 
   test("pauses and resumes the session", async ({ workoutRunner }) => {
-    await workoutRunner.expectReady();
+    await workoutRunner.pause();
+    await expect.poll(() => workoutRunner.statusText()).toBe("PAUSED");
+    const labelWhilePaused = await workoutRunner.pauseControlLabel();
+    const pressedWhilePaused = await workoutRunner.isPauseControlPressed();
+    expect(labelWhilePaused).toBe("Resume");
+    expect(pressedWhilePaused).toBe(true);
 
-    await workoutRunner.pauseButton.click();
-    await expect(workoutRunner.status).toHaveText("PAUSED");
-    await expect(workoutRunner.pauseButton).toHaveAttribute("aria-label", "Resume");
-    await expect(workoutRunner.pauseButton).toHaveAttribute("aria-pressed", "true");
-
-    await workoutRunner.pauseButton.click();
-    await expect(workoutRunner.status).toBeHidden();
-    await expect(workoutRunner.pauseButton).toHaveAttribute("aria-label", "Pause");
-    await expect(workoutRunner.pauseButton).toHaveAttribute("aria-pressed", "false");
+    await workoutRunner.resume();
+    await expect.poll(() => workoutRunner.statusText()).toBeNull();
+    const labelWhileRunning = await workoutRunner.pauseControlLabel();
+    const pressedWhileRunning = await workoutRunner.isPauseControlPressed();
+    expect(labelWhileRunning).toBe("Pause");
+    expect(pressedWhileRunning).toBe(false);
   });
 
   test("shows completion summary after the final set", async ({
-    page,
     workoutRunner,
   }) => {
-    await page.goto(
-      `/run?workout=${encodeURIComponent(WorkoutCatalogKeys.E2eShort)}`,
-    );
-    await workoutRunner.expectReady();
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.E2eShort);
+    await workoutRunner.waitUntilReady();
 
-    await expect(workoutRunner.title).toHaveText("E2E sprint");
-    await expect(workoutRunner.completePanel).toBeVisible({ timeout: 10_000 });
-    await expect(workoutRunner.setIndicators).toBeHidden();
-    await expect(workoutRunner.completeTotalTime).toHaveText("0:02");
-    await expect(workoutRunner.completeTotalDistance).toHaveText("0.0 km");
-    await expect(workoutRunner.completeAverageSpeed).toHaveText("9.9");
-    await expect(workoutRunner.completeAverageIncline).toHaveText("1.0%");
+    const title = await workoutRunner.title();
+    expect(title).toBe("E2E sprint");
+    await expect
+      .poll(() => workoutRunner.isComplete(), { timeout: 10_000 })
+      .toBe(true);
+    const indicatorsVisible = await workoutRunner.areSetIndicatorsVisible();
+    const totalTime = await workoutRunner.completeTotalTime();
+    const totalDistance = await workoutRunner.completeTotalDistance();
+    const averageSpeed = await workoutRunner.completeAverageSpeed();
+    const averageIncline = await workoutRunner.completeAverageIncline();
+    expect(indicatorsVisible).toBe(false);
+    expect(totalTime).toBe("0:02");
+    expect(totalDistance).toBe("0.0 km");
+    expect(averageSpeed).toBe("9.9");
+    expect(averageIncline).toBe("1.0%");
 
-    await workoutRunner.completeRestartButton.click();
-    await expect(workoutRunner.completePanel).toHaveCount(0);
-    await expect(workoutRunner.setIndicators).toBeVisible();
-    await workoutRunner.expectCurrentSet("Sprint");
+    await workoutRunner.restart();
+    await expect.poll(() => workoutRunner.isComplete()).toBe(false);
+    await expect.poll(() => workoutRunner.areSetIndicatorsVisible()).toBe(true);
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Sprint");
   });
 
   test("returns to the last set from completion via back", async ({
-    page,
     workoutRunner,
   }) => {
-    await page.goto(
-      `/run?workout=${encodeURIComponent(WorkoutCatalogKeys.E2eShort)}`,
-    );
-    await workoutRunner.expectReady();
-    await expect(workoutRunner.completePanel).toBeVisible({ timeout: 10_000 });
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.E2eShort);
+    await workoutRunner.waitUntilReady();
+    await expect
+      .poll(() => workoutRunner.isComplete(), { timeout: 10_000 })
+      .toBe(true);
 
-    await workoutRunner.completeBackButton.click();
-    await expect(workoutRunner.completePanel).toHaveCount(0);
-    await expect(workoutRunner.status).toHaveText("PAUSED");
-    await workoutRunner.expectCurrentSet("Sprint");
-    await expect(page.getByTestId("workout-controls")).toBeVisible();
+    await workoutRunner.backFromCompletion();
+    await expect.poll(() => workoutRunner.isComplete()).toBe(false);
+    await expect.poll(() => workoutRunner.statusText()).toBe("PAUSED");
+    const currentSetName = await workoutRunner.currentSetName();
+    const controlsVisible = await workoutRunner.isControlsVisible();
+    expect(currentSetName).toBe("Sprint");
+    expect(controlsVisible).toBe(true);
   });
 
   test("keyboard shortcuts mirror footer controls", async ({
+    device,
     workoutRunner,
-    page,
   }) => {
-    await workoutRunner.expectReady();
+    await device.press(" ");
+    await expect.poll(() => workoutRunner.statusText()).toBe("PAUSED");
 
-    await page.keyboard.press(" ");
-    await expect(workoutRunner.status).toHaveText("PAUSED");
+    await device.press(" ");
+    await expect.poll(() => workoutRunner.statusText()).toBeNull();
 
-    await page.keyboard.press(" ");
-    await expect(workoutRunner.status).toBeHidden();
+    await device.press(" ");
+    await expect.poll(() => workoutRunner.statusText()).toBe("PAUSED");
 
-    await page.keyboard.press(" ");
-    await expect(workoutRunner.status).toHaveText("PAUSED");
+    await device.press("ArrowRight");
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Interval 1");
 
-    await page.keyboard.press("ArrowRight");
-    await workoutRunner.expectCurrentSet("Interval 1");
-
-    await page.keyboard.press("ArrowLeft");
-    await workoutRunner.expectCurrentSet("Warm up");
+    await device.press("ArrowLeft");
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Warm up");
   });
 
   test("double-tap toggles pause on the runner surface", async ({
     workoutRunner,
   }) => {
-    await workoutRunner.expectReady();
-    await expect(workoutRunner.status).toBeHidden();
+    const statusText = await workoutRunner.statusText();
+    expect(statusText).toBeNull();
 
-    await workoutRunner.gestureSurface.evaluate((el) => {
-      const x = 200;
-      const y = 400;
-      const tap = (): void => {
-        const touch = new Touch({
-          identifier: 1,
-          target: el,
-          clientX: x,
-          clientY: y,
-        });
-        el.dispatchEvent(
-          new TouchEvent("touchstart", {
-            bubbles: true,
-            cancelable: true,
-            touches: [touch],
-          }),
-        );
-        el.dispatchEvent(
-          new TouchEvent("touchend", {
-            bubbles: true,
-            cancelable: true,
-            changedTouches: [touch],
-          }),
-        );
-      };
-      tap();
-      tap();
-    });
+    await workoutRunner.doubleTapSurface();
+    await expect.poll(() => workoutRunner.statusText()).toBe("PAUSED");
 
-    await expect(workoutRunner.status).toHaveText("PAUSED");
-
-    await workoutRunner.gestureSurface.evaluate((el) => {
-      const x = 200;
-      const y = 400;
-      const tap = (): void => {
-        const touch = new Touch({
-          identifier: 1,
-          target: el,
-          clientX: x,
-          clientY: y,
-        });
-        el.dispatchEvent(
-          new TouchEvent("touchstart", {
-            bubbles: true,
-            cancelable: true,
-            touches: [touch],
-          }),
-        );
-        el.dispatchEvent(
-          new TouchEvent("touchend", {
-            bubbles: true,
-            cancelable: true,
-            changedTouches: [touch],
-          }),
-        );
-      };
-      tap();
-      tap();
-    });
-
-    await expect(workoutRunner.status).toBeHidden();
+    await workoutRunner.doubleTapSurface();
+    await expect.poll(() => workoutRunner.statusText()).toBeNull();
   });
 
   test("does not highlight metrics on initial load", async ({ workoutRunner }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.expectNotHighlighted(workoutRunner.currentTime);
-    await workoutRunner.expectNotHighlighted(workoutRunner.currentSpeed);
-    await workoutRunner.expectNotHighlighted(workoutRunner.currentIncline);
+    const timeHighlighted = await workoutRunner.isHighlighted("time");
+    const speedHighlighted = await workoutRunner.isHighlighted("speed");
+    const inclineHighlighted = await workoutRunner.isHighlighted("incline");
+    expect(timeHighlighted).toBe(false);
+    expect(speedHighlighted).toBe(false);
+    expect(inclineHighlighted).toBe(false);
   });
 
   test("highlights duration and changed speed and incline on next", async ({
     workoutRunner,
   }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
-    await workoutRunner.nextButton.click();
-    await workoutRunner.expectCurrentSet("Interval 1");
-    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
-    await workoutRunner.expectHighlighted(workoutRunner.currentSpeed);
-    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+    await workoutRunner.pause();
+    await workoutRunner.next();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Interval 1");
+    await expect.poll(() => workoutRunner.isHighlighted("time")).toBe(true);
+    await expect.poll(() => workoutRunner.isHighlighted("speed")).toBe(true);
+    await expect.poll(() => workoutRunner.isHighlighted("incline")).toBe(true);
   });
 
   test("highlights metrics again on previous", async ({ workoutRunner }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
-    await workoutRunner.nextButton.click();
-    await workoutRunner.previousButton.click();
-    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
-    await workoutRunner.expectHighlighted(workoutRunner.currentSpeed);
-    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+    await workoutRunner.pause();
+    await workoutRunner.next();
+    await workoutRunner.previous();
+    await expect.poll(() => workoutRunner.isHighlighted("time")).toBe(true);
+    await expect.poll(() => workoutRunner.isHighlighted("speed")).toBe(true);
+    await expect.poll(() => workoutRunner.isHighlighted("incline")).toBe(true);
   });
 
   test("highlights incline but not speed when only incline changes", async ({
-    page,
+    device,
     workoutRunner,
   }) => {
-    await page.clock.install();
-    await page.goto(
-      `/run?workout=${encodeURIComponent(WorkoutCatalogKeys.ProgressiveInclineWalk60)}`,
+    await device.installClock();
+    await workoutRunner.openWorkout(
+      WorkoutCatalogKeys.ProgressiveInclineWalk60,
     );
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
-    await workoutRunner.nextButton.click();
-    await workoutRunner.expectCurrentSet("02 Easy 0%");
+    await workoutRunner.waitUntilReady();
+    await workoutRunner.pause();
+    await workoutRunner.next();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("02 Easy 0%");
 
-    await workoutRunner.pauseButton.click();
-    await page.clock.fastForward("00:02:00");
+    await workoutRunner.resume();
+    await device.fastForwardClock("00:02:00");
 
-    await workoutRunner.expectCurrentSet("03 Incline 2%");
-    await workoutRunner.expectHighlighted(workoutRunner.currentTime);
-    await workoutRunner.expectNotHighlighted(workoutRunner.currentSpeed);
-    await workoutRunner.expectHighlighted(workoutRunner.currentIncline);
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("03 Incline 2%");
+    await expect.poll(() => workoutRunner.isHighlighted("time")).toBe(true);
+    await expect.poll(() => workoutRunner.isHighlighted("speed")).toBe(false);
+    await expect.poll(() => workoutRunner.isHighlighted("incline")).toBe(true);
   });
 
   test("applies blink animation when alerts are enabled", async ({
     workoutRunner,
   }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
-    await workoutRunner.nextButton.click();
+    await workoutRunner.pause();
+    await workoutRunner.next();
 
-    const animationName = await workoutRunner.currentTime.evaluate((el) =>
-      getComputedStyle(el).animationName,
-    );
+    const animationName = await workoutRunner.highlightAnimationName();
     expect(animationName).toBe("blink-transition");
   });
 
   test("omits blink animation when both alerts are disabled", async ({
-    page,
+    storage,
     workoutRunner,
   }) => {
-    await page.addInitScript(
-      ({ key, payload }) => {
-        window.localStorage.setItem(key, payload);
-      },
-      {
-        key: SETTINGS_STORAGE_KEY,
-        payload: JSON.stringify({
-          version: STORED_SETTINGS_VERSION,
-          theme: ThemePreference.Dark,
-          blinkDim: BlinkPreference.Off,
-          blinkAccent: BlinkPreference.Off,
-        }),
-      },
-    );
-    await page.goto(`/run?workout=${WorkoutCatalogKeys.Default}`);
-    await workoutRunner.expectReady();
-    await workoutRunner.pauseButton.click();
-    await workoutRunner.nextButton.click();
+    await storage.seedJsonBeforeLoad(SETTINGS_STORAGE_KEY, {
+      version: STORED_SETTINGS_VERSION,
+      theme: ThemePreference.Dark,
+      blinkDim: BlinkPreference.Off,
+      blinkAccent: BlinkPreference.Off,
+    });
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default);
+    await workoutRunner.waitUntilReady();
+    await workoutRunner.pause();
+    await workoutRunner.next();
 
-    const animationName = await workoutRunner.currentTime.evaluate((el) =>
-      getComputedStyle(el).animationName,
-    );
+    const animationName = await workoutRunner.highlightAnimationName();
     expect(animationName).toBe("none");
   });
 
   test("pauses highlight animation while session is paused", async ({
     workoutRunner,
   }) => {
-    await workoutRunner.expectReady();
-    await workoutRunner.nextButton.click();
-    await workoutRunner.pauseButton.click();
+    await workoutRunner.next();
+    await workoutRunner.pause();
 
-    const playState = await workoutRunner.currentTime.evaluate((el) =>
-      getComputedStyle(el).animationPlayState,
-    );
+    const playState = await workoutRunner.highlightAnimationPlayState();
     expect(playState).toBe("paused");
   });
 
-  test("hides set names in the runner panels", async ({
-    workoutRunner,
-    page,
-  }) => {
-    await workoutRunner.expectReady();
+  test("hides set names in the runner panels", async ({ workoutRunner }) => {
+    const showsSetNames = await workoutRunner.showsSetNames();
+    const upcomingPanelText = await workoutRunner.upcomingPanelText();
+    const currentPanelText = await workoutRunner.currentPanelText();
+    const upcomingDuration = await workoutRunner.upcomingDuration();
+    expect(showsSetNames).toBe(false);
+    expect(upcomingPanelText).not.toContain("Next:");
+    expect(currentPanelText).not.toContain("Warm up");
+    expect(upcomingDuration).not.toBeNull();
 
-    await expect(
-      page.getByTestId("set-panel-current-name"),
-    ).toHaveCount(0);
-    await expect(
-      page.getByTestId("set-panel-upcoming-name"),
-    ).toHaveCount(0);
-    await expect(workoutRunner.upcomingPanel).not.toContainText("Next:");
-    await expect(workoutRunner.currentPanel).not.toContainText("Warm up");
-    await expect(workoutRunner.upcomingDuration).toBeVisible();
+    await workoutRunner.skipSets(4);
 
-    for (let step = 0; step < 4; step += 1) {
-      await workoutRunner.pauseButton.click();
-      await workoutRunner.nextButton.click();
-    }
-
-    await expect(workoutRunner.upcomingDuration).toBeHidden();
-    await expect(workoutRunner.upcomingEmpty).toHaveText(
-      "Last set — finish strong",
-    );
+    await expect.poll(() => workoutRunner.upcomingDuration()).toBeNull();
+    await expect
+      .poll(() => workoutRunner.upcomingEmptyMessage())
+      .toBe("Last set — finish strong");
   });
 
   test("moves to the next and previous set", async ({ workoutRunner }) => {
-    await workoutRunner.expectReady();
+    await workoutRunner.pause();
 
-    await workoutRunner.pauseButton.click();
+    const previousEnabledAtStart = await workoutRunner.isPreviousEnabled();
+    expect(previousEnabledAtStart).toBe(false);
+    await workoutRunner.next();
 
-    await expect(workoutRunner.previousButton).toBeDisabled();
-    await workoutRunner.nextButton.click();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Interval 1");
+    const upcomingSetName = await workoutRunner.upcomingSetName();
+    expect(upcomingSetName).toBe("Recovery");
+    await expect.poll(() => workoutRunner.isPreviousEnabled()).toBe(true);
 
-    await workoutRunner.expectCurrentSet("Interval 1");
-    await workoutRunner.expectUpcomingSet("Recovery");
-    await expect(workoutRunner.previousButton).toBeEnabled();
+    const elapsedBeforePrevious = await workoutRunner.sessionElapsed();
 
-    const elapsedBeforePrevious =
-      await workoutRunner.sessionElapsed.textContent();
-
-    await workoutRunner.previousButton.click();
-    await workoutRunner.expectCurrentSet("Warm up");
-    await expect(workoutRunner.sessionElapsed).toHaveText(
-      elapsedBeforePrevious ?? "",
-    );
+    await workoutRunner.previous();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Warm up");
+    await expect
+      .poll(() => workoutRunner.sessionElapsed())
+      .toBe(elapsedBeforePrevious);
   });
-
 });

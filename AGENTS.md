@@ -244,6 +244,8 @@ root** `.block` selector; all structure nests under it with `&__` / `&--`.
 | `treadmill-tracker/scss-color-format` | `src/shared/styles/tokens.scss` | Colors via `hsl()`, `var()`, `calc()`, or `color-mix()` only |
 | `treadmill-tracker/scss-type-scale` | `**/*.module.scss` (not `src/shared/styles/**`) | Type tokens for font \* properties |
 | `treadmill-tracker/playwright-test-id-locators` | `**/tests/**/*.ts` | No `locator()`; use `getByTestId` |
+| `treadmill-tracker/playwright-spec-behaviour-only` | `**/tests/**/*.spec.ts` | No `page`, `getBy*`, `locator`, or `evaluate` in specs |
+| `treadmill-tracker/playwright-view-no-expect` | `**/tests/**/*.ts` except specs | No `expect()` in views, drivers, fixtures |
 
 When adding a new convention, add or extend a rule under `eslint/rules/`, wire
 it in `custom-rules.js`, and document it here.
@@ -274,6 +276,10 @@ it in `custom-rules.js`, and document it here.
 - **Conditionals:** avoid multi-line ternaries and ternary-heavy control flow.
   Use **`if` / `else`** (or early `return`) for branches; reserve **`?:`** for
   genuine one-liners (single expression, fits on one line).
+- **No `await` inside expressions:** never `expect(await x())`, `f(await x())`,
+  `(await x()).y`, or `await a === b`. Assign `const result = await x();` first,
+  then use `result` (enforced by ESLint `no-restricted-syntax`). Name the
+  variable for what it holds.
 - **Typed control flow:** avoid **boolean parameters** that switch behavior.
   Prefer a **union of named types or classes** (often two variants plus a union
   alias) and narrow with **`instanceof`** or a discriminant.
@@ -422,26 +428,66 @@ src/<feature>/
     <feature>.spec.ts
 ```
 
-Shared, cross-feature helpers only under `src/tests/` (e.g.
-`support/ComponentHandle.ts`, `fixtures.ts` for `mergeTests`). Do **not**
-centralize all selectors or flows in one script.
+Shared, cross-feature helpers only under `src/tests/`: `support/` (drivers,
+`HomeView`, `DocumentView`, `support.fixture.ts`) and `fixtures.ts`, the **root
+test entry** that `mergeTests` every fixture. **Every spec imports `test` /
+`expect` from `src/tests/fixtures.js`** (relative path) and receives views and
+drivers as fixtures. Do **not** centralize all selectors or flows in one script.
 
 ### View / Component objects (not “Page” objects)
 
+Specs describe **behaviour**; views own **how** the DOM is driven.
+
 - Name objects **`FooView`** or **`FooComponent`** depending on scope (screen vs
-  widget).
-- Each object owns **locators and actions for one BEM block** (or one UI
-  widget)—construct with Playwright `Page`, expose `root`, navigation/open
-  helpers, and `expectReady()`.
-- Specs **compose** objects and fixtures; keep scenarios short and readable.
-- Prefer a **local `*.fixture.ts`** per feature (`test.extend({ app: … })`).
-  Combine fixtures with `mergeTests` when a spec needs multiple views—see
-  comment in `src/tests/fixtures.ts`.
+  widget). Each owns **one BEM block** (or UI widget) and is constructed with
+  Playwright `Page`.
+- **Locators are `private`.** Public API is only: `open*` / navigation, actions
+  (`pause()`, `toggle("blink-dim")`), **async state readers** that return plain
+  values (`currentSpeed()`, `isOn(...)`, `statusText()`), and
+  `waitUntilReady()` (a wait, not an assertion).
+- **Views never assert.** No `expect(...)` in views, drivers, or fixtures
+  (ESLint `playwright-view-no-expect`). **Every assertion lives in the spec**:
+  `await expect.poll(() => view.reader()).toBe(...)` for anything that settles
+  asynchronously, plain `expect(await view.reader())` otherwise.
+- **Specs never touch `page`, locators, or `page.evaluate`** (ESLint
+  `playwright-spec-behaviour-only`). Anything that needs them goes into a view
+  or driver method.
+- Drivers (`src/tests/support/`): `DeviceDriver` (`goto`, `reload`, `goBack`,
+  `path()`, offline, keyboard, viewport, fake clock, `fetchJson`),
+  `StorageDriver` (seed/read real `localStorage`), `WakeLockDriver` and
+  `AnalyticsDriver` (observe the fakes below). Fixture names: `device`,
+  `storage`, `wakeLock`, `analytics`, `home`, `documentRoot`, plus each
+  feature's views (`workoutRunner`, `workoutStart`, `workoutPlan`,
+  `workoutEditor`, `settings`, `feedback`, `app`).
+- Prefer a **local `*.fixture.ts`** per feature (`test.extend({ view: … })`) and
+  register it in `src/tests/fixtures.ts`.
 - **Locators:** use **`getByTestId` only**—never `locator('.class')`, `#id`, or
   other CSS selectors (enforced by ESLint).
 - Add **`data-testid` string literals** on elements under test in TSX; use the
   same literal strings in View objects’ `getByTestId(...)`.
 - Naming: kebab-case, feature prefix (`app-title`, `session-list-item`).
+
+### Fakes for browser services (e2e builds only)
+
+Services that are awkward to observe through the real browser sit behind a
+port with a real implementation and an in-`src` fake, so tests never stub
+`navigator` or the network:
+
+- **`ScreenWakeLock`** (`shared/services/wakeLock`): `BrowserScreenWakeLock`
+  (Wake Lock API) vs `FakeScreenWakeLock`.
+- **`AnalyticsTransport`** (`shared/services/analytics/analyticsClient.ts`):
+  `GtagAnalytics` vs `FakeAnalyticsTransport`. The fake sits **below** the
+  dispatch controller and offline queue, so queueing, replay, and consent logic
+  still run for real.
+- `shared/services/ports.ts` is the composition root (`getScreenWakeLock`,
+  `createAnalyticsTransport`, `override*`). `main.tsx` dynamically imports
+  `shared/services/e2e/installE2eFakes` only when **`VITE_E2E=true`** (set by
+  the e2e dev server in `playwright.config.ts`), so production bundles omit the
+  fakes. The fakes expose state on `window.__treadmillE2E` (`E2E_HANDLE_KEY`),
+  read only by the support drivers.
+- `localStorage` is **not** faked (persistence across `reload()` is under test).
+  The `chromium-pwa` preview build has no fakes; keep those specs free of the
+  `wakeLock` / `analytics` drivers.
 
 ### Commands
 
@@ -451,9 +497,9 @@ centralize all selectors or flows in one script.
 - Config: `playwright.config.ts`; tests match `src/**/tests/**/*.spec.ts`.
   E2E dev server runs on port **5183** (not 5173, so a running `mise run dev` is
   never reused) with `VITE_PWA_DEV=false` so missing `dev-dist/sw.js` does not
-  block the Vite overlay during tests.
+  block the Vite overlay during tests, and `VITE_E2E=true` (fakes above).
 - PWA output (manifest, service worker) only exists in the production build:
   name those specs **`*.pwa.spec.ts`**; the `chromium-pwa` project runs them
   against `vite build && vite preview` on port **5184**.
-- Timer behavior: use `page.clock` (`install()` before `goto`; `fastForward`
-  simulates a suspended tab / locked screen).
+- Timer behavior: `device.installClock()` before the first navigation;
+  `device.fastForwardClock(...)` simulates a suspended tab / locked screen.

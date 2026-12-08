@@ -14,8 +14,8 @@ import { BlinkPreference, useSettings } from "@shared/data";
 import {
   AnalyticsDispatchController,
   AnalyticsEventName,
-  GtagAnalytics,
   NoopAnalytics,
+  createAnalyticsTransport,
   OfflineAnalyticsQueue,
   type AnalyticsEventInput,
 } from "@shared/services";
@@ -41,7 +41,7 @@ function createDispatchController(
   const client =
     measurementId === undefined
       ? new NoopAnalytics()
-      : new GtagAnalytics(measurementId);
+      : createAnalyticsTransport(measurementId);
   return new AnalyticsDispatchController({
     client,
     queue: new OfflineAnalyticsQueue(),

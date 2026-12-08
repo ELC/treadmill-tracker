@@ -1,7 +1,11 @@
 export { appTypescriptBlock } from "./app-typescript-block.js";
 export { customRuleBlocks, customRulesPlugin } from "./custom-rules.js";
 export { eslintIgnores } from "./ignores.js";
-export { playwrightTestBlock } from "./playwright-test-block.js";
+export {
+  playwrightSpecBlock,
+  playwrightTestBlock,
+  playwrightViewBlock,
+} from "./playwright-test-block.js";
 export {
   scssBemBlock,
   scssLayoutBlock,
@@ -11,7 +15,11 @@ export {
 import { appTypescriptBlock } from "./app-typescript-block.js";
 import { customRuleBlocks } from "./custom-rules.js";
 import { eslintIgnores } from "./ignores.js";
-import { playwrightTestBlock } from "./playwright-test-block.js";
+import {
+  playwrightSpecBlock,
+  playwrightTestBlock,
+  playwrightViewBlock,
+} from "./playwright-test-block.js";
 import {
   scssBemBlock,
   scssLayoutBlock,

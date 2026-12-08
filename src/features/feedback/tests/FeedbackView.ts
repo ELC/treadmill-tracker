@@ -6,31 +6,15 @@ import { FEEDBACK_FORM_RESPONSE_URL } from "../feedbackForm.js";
 
 /** View object for the feedback screen; intercepts every Google Form post. */
 export class FeedbackView implements ComponentHandle {
-  readonly root: Locator;
-  readonly back: Locator;
-  readonly text: Locator;
-  readonly email: Locator;
-  readonly send: Locator;
-  readonly offlineNotice: Locator;
-  readonly errorNotice: Locator;
-  readonly sentPanel: Locator;
-  readonly sentEmoji: Locator;
-  readonly sendMore: Locator;
-  readonly home: Locator;
   readonly submissions: URLSearchParams[] = [];
+  private readonly root: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.getByTestId("feedback-view");
-    this.back = page.getByTestId("feedback-back");
-    this.text = page.getByTestId("feedback-text");
-    this.email = page.getByTestId("feedback-email");
-    this.send = page.getByTestId("feedback-send");
-    this.offlineNotice = page.getByTestId("feedback-offline");
-    this.errorNotice = page.getByTestId("feedback-error");
-    this.sentPanel = page.getByTestId("feedback-sent");
-    this.sentEmoji = page.getByTestId("feedback-sent-emoji");
-    this.sendMore = page.getByTestId("feedback-send-more");
-    this.home = page.getByTestId("feedback-home");
+  }
+
+  private byId(testId: string): Locator {
+    return this.page.getByTestId(testId);
   }
 
   async acceptSubmissions(): Promise<void> {
@@ -49,8 +33,79 @@ export class FeedbackView implements ComponentHandle {
     await this.page.goto("/feedback");
   }
 
-  async expectReady(): Promise<void> {
+  async openThanks(query = ""): Promise<void> {
+    await this.page.goto(`/feedback/thanks${query}`);
+  }
+
+  async waitUntilReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
+  }
+
+  async back(): Promise<void> {
+    await this.byId("feedback-back").click();
+  }
+
+  async write(text: string): Promise<void> {
+    await this.byId("feedback-text").fill(text);
+  }
+
+  async provideEmail(email: string): Promise<void> {
+    await this.byId("feedback-email").fill(email);
+  }
+
+  async send(): Promise<void> {
+    await this.byId("feedback-send").click();
+  }
+
+  async sendMore(): Promise<void> {
+    await this.byId("feedback-send-more").click();
+  }
+
+  async goHome(): Promise<void> {
+    await this.byId("feedback-home").click();
+  }
+
+  async writtenText(): Promise<string> {
+    return this.byId("feedback-text").inputValue();
+  }
+
+  async canSend(): Promise<boolean> {
+    return this.byId("feedback-send").isEnabled();
+  }
+
+  async isSent(): Promise<boolean> {
+    return this.byId("feedback-sent").isVisible();
+  }
+
+  async sentEmoji(): Promise<string | null> {
+    return this.byId("feedback-sent-emoji").textContent();
+  }
+
+  async isOfflineNoticeVisible(): Promise<boolean> {
+    return this.byId("feedback-offline").isVisible();
+  }
+
+  async isErrorVisible(): Promise<boolean> {
+    return this.byId("feedback-error").isVisible();
+  }
+
+  async doesTextScrollInternally(): Promise<boolean> {
+    return this.byId("feedback-text").evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    );
+  }
+
+  /** Bottom edge of the send button in viewport pixels. */
+  async sendBottomEdge(): Promise<number> {
+    const box = await this.byId("feedback-send").boundingBox();
+    return (box?.y ?? Infinity) + (box?.height ?? 0);
+  }
+
+  async doesPageScroll(): Promise<boolean> {
+    return this.root.evaluate((element) => {
+      const scroller = element.parentElement;
+      return scroller !== null && scroller.scrollHeight > scroller.clientHeight;
+    });
   }
 
   private record(route: Route): void {

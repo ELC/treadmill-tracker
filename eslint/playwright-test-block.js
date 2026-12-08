@@ -9,3 +9,22 @@ export const playwrightTestBlock = {
     "treadmill-tracker/playwright-test-id-locators": "error",
   },
 };
+
+/** Specs: behaviour only, through view/driver fixtures. */
+/** @type {import('eslint').Linter.Config} */
+export const playwrightSpecBlock = {
+  files: ["**/tests/**/*.spec.ts"],
+  rules: {
+    "treadmill-tracker/playwright-spec-behaviour-only": "error",
+  },
+};
+
+/** Views, drivers, fixtures: report state, never assert. */
+/** @type {import('eslint').Linter.Config} */
+export const playwrightViewBlock = {
+  files: ["**/tests/**/*.ts"],
+  ignores: ["**/tests/**/*.spec.ts"],
+  rules: {
+    "treadmill-tracker/playwright-view-no-expect": "error",
+  },
+};

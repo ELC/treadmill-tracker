@@ -4,19 +4,17 @@ import type { ComponentHandle } from "@tests/support";
 
 /** View object for the root app shell. */
 export class AppView implements ComponentHandle {
-  readonly root: Locator;
-  readonly documentRoot: Locator;
+  private readonly root: Locator;
 
   constructor(private readonly page: Page) {
     this.root = page.getByTestId("app");
-    this.documentRoot = page.getByTestId("document-root");
   }
 
   async open(): Promise<void> {
     await this.page.goto("/");
   }
 
-  async expectReady(): Promise<void> {
+  async waitUntilReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
   }
 }

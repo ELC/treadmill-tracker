@@ -2,7 +2,9 @@ import { bemClassNameRule } from "./rules/bem-class-name.js";
 import { cssModuleClassNameRule } from "./rules/css-module-class-name.js";
 import { cssModuleExportKeyRule } from "./rules/css-module-export-key.js";
 import { featureBoundariesRule } from "./rules/feature-boundaries.js";
+import { playwrightSpecBehaviourOnlyRule } from "./rules/playwright-spec-behaviour-only.js";
 import { playwrightTestIdLocatorsRule } from "./rules/playwright-test-id-locators.js";
+import { playwrightViewNoExpectRule } from "./rules/playwright-view-no-expect.js";
 import { scssBemRule } from "./rules/scss-bem.js";
 import { scssLayoutRule } from "./rules/scss-layout.js";
 import { scssStyleImportRule } from "./rules/scss-style-import.js";
@@ -26,6 +28,8 @@ export const customRulesPlugin = {
     "scss-color-format": scssColorFormatRule,
     "scss-type-scale": scssTypeScaleRule,
     "playwright-test-id-locators": playwrightTestIdLocatorsRule,
+    "playwright-spec-behaviour-only": playwrightSpecBehaviourOnlyRule,
+    "playwright-view-no-expect": playwrightViewNoExpectRule,
     "feature-boundaries": featureBoundariesRule,
   },
 };

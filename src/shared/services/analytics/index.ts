@@ -17,7 +17,11 @@ export {
   type WorkoutResumeParams,
   type WorkoutStartParams,
 } from "./analyticsEvent.js";
-export { GtagAnalytics, NoopAnalytics } from "./analyticsClient.js";
+export {
+  GtagAnalytics,
+  NoopAnalytics,
+  type AnalyticsTransport,
+} from "./analyticsClient.js";
 export {
   AnalyticsDispatchController,
   type AnalyticsDispatchOptions,

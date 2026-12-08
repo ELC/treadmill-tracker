@@ -10,13 +10,24 @@ import "./index.scss";
 
 registerSW({ immediate: true });
 
-const root = document.getElementById('root')
-if (!root) {
-  throw new Error('Root element #root not found')
+async function bootstrap(): Promise<void> {
+  if (import.meta.env.VITE_E2E === "true") {
+    const { installE2eFakes } = await import(
+      "./shared/services/e2e/installE2eFakes.js"
+    );
+    installE2eFakes();
+  }
+
+  const root = document.getElementById("root");
+  if (!root) {
+    throw new Error("Root element #root not found");
+  }
+
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
 }
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void bootstrap();

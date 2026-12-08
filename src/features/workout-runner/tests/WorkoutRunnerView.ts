@@ -1,111 +1,295 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import type { ComponentHandle } from "@tests/support";
 
+export type RunnerMetric = "time" | "speed" | "incline";
+
+export type RunnerIntensityQuery = {
+  speedIntensity: number;
+  inclineIntensity: number;
+};
+
+/** View object for the workout runner (running, paused, and completed states). */
 export class WorkoutRunnerView implements ComponentHandle {
-  readonly root: Locator;
-  readonly gestureSurface: Locator;
-  readonly title: Locator;
-  readonly setIndicators: Locator;
-  readonly status: Locator;
-  readonly currentPanel: Locator;
-  readonly currentTime: Locator;
-  readonly currentSpeed: Locator;
-  readonly currentIncline: Locator;
-  readonly upcomingPanel: Locator;
-  readonly upcomingSpeed: Locator;
-  readonly upcomingDuration: Locator;
-  readonly upcomingIncline: Locator;
-  readonly upcomingEmpty: Locator;
-  readonly sessionElapsed: Locator;
-  readonly pauseButton: Locator;
-  readonly nextButton: Locator;
-  readonly previousButton: Locator;
-  readonly completePanel: Locator;
-  readonly completeTotalTime: Locator;
-  readonly completeTotalDistance: Locator;
-  readonly completeAverageSpeed: Locator;
-  readonly completeAverageIncline: Locator;
-  readonly completeBackButton: Locator;
-  readonly completeRestartButton: Locator;
-  readonly intensityEditButton: Locator;
-  readonly currentSpeedIntensityUp: Locator;
-  readonly currentSpeedIntensityDown: Locator;
-  readonly currentSpeedIntensityLabel: Locator;
-  readonly currentInclineIntensityUp: Locator;
-  readonly currentInclineIntensityDown: Locator;
-  readonly currentInclineIntensityLabel: Locator;
+  private readonly page: Page;
+  private readonly root: Locator;
 
   constructor(page: Page) {
+    this.page = page;
     this.root = page.getByTestId("workout-runner");
-    this.gestureSurface = this.root;
-    this.title = page.getByTestId("workout-runner-title");
-    this.setIndicators = page.getByTestId("workout-set-indicators");
-    this.status = page.getByTestId("workout-runner-status");
-    this.currentPanel = page.getByTestId("set-panel-current");
-    this.currentTime = page.getByTestId("set-panel-current-time");
-    this.currentSpeed = page.getByTestId("set-panel-current-speed");
-    this.currentIncline = page.getByTestId("set-panel-current-incline");
-    this.upcomingPanel = page.getByTestId("set-panel-upcoming");
-    this.upcomingSpeed = page.getByTestId("set-panel-upcoming-speed");
-    this.upcomingDuration = page.getByTestId("set-panel-upcoming-duration");
-    this.upcomingIncline = page.getByTestId("set-panel-upcoming-incline");
-    this.upcomingEmpty = page.getByTestId("set-panel-upcoming-empty");
-    this.sessionElapsed = page.getByTestId("workout-runner-session-elapsed-value");
-    this.pauseButton = page.getByTestId("workout-controls-pause");
-    this.nextButton = page.getByTestId("workout-controls-next");
-    this.previousButton = page.getByTestId("workout-controls-previous");
-    this.completePanel = page.getByTestId("workout-complete");
-    this.completeTotalTime = page.getByTestId("workout-complete-total-time");
-    this.completeTotalDistance = page.getByTestId("workout-complete-total-distance");
-    this.completeAverageSpeed = page.getByTestId("workout-complete-average-speed");
-    this.completeAverageIncline = page.getByTestId(
-      "workout-complete-average-incline",
-    );
-    this.completeBackButton = page.getByTestId("workout-complete-back");
-    this.completeRestartButton = page.getByTestId("workout-complete-restart");
-    this.intensityEditButton = page.getByTestId("workout-runner-intensity-edit");
-    this.currentSpeedIntensityUp = page.getByTestId("set-panel-current-speed-up");
-    this.currentSpeedIntensityDown = page.getByTestId(
-      "set-panel-current-speed-down",
-    );
-    this.currentSpeedIntensityLabel = page.getByTestId(
-      "set-panel-current-speed-intensity",
-    );
-    this.currentInclineIntensityUp = page.getByTestId(
-      "set-panel-current-incline-up",
-    );
-    this.currentInclineIntensityDown = page.getByTestId(
-      "set-panel-current-incline-down",
-    );
-    this.currentInclineIntensityLabel = page.getByTestId(
-      "set-panel-current-incline-intensity",
-    );
   }
 
-  async expectReady(): Promise<void> {
+  private byId(testId: string): Locator {
+    return this.page.getByTestId(testId);
+  }
+
+  private metric(metric: RunnerMetric): Locator {
+    return this.byId(`set-panel-current-${metric}`);
+  }
+
+  private async textOrNull(locator: Locator): Promise<string | null> {
+    const visible = await locator.isVisible();
+    if (!visible) {
+      return null;
+    }
+    return locator.textContent();
+  }
+
+  // --- opening -------------------------------------------------------------
+
+  async openWorkout(
+    workoutKey: string,
+    intensity?: RunnerIntensityQuery,
+  ): Promise<void> {
+    const query = new URLSearchParams({ workout: workoutKey });
+    if (intensity !== undefined) {
+      query.set("speedIntensity", String(intensity.speedIntensity));
+      query.set("inclineIntensity", String(intensity.inclineIntensity));
+    }
+    await this.page.goto(`/run?${query.toString()}`);
+  }
+
+  async waitUntilReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
   }
 
-  async expectCurrentSet(name: string): Promise<void> {
-    await expect(this.currentPanel).toHaveAttribute(
-      "aria-label",
-      `Current set: ${name}`,
+  // --- session controls ----------------------------------------------------
+
+  async pause(): Promise<void> {
+    await this.byId("workout-controls-pause").click();
+  }
+
+  async resume(): Promise<void> {
+    await this.pause();
+  }
+
+  async next(): Promise<void> {
+    await this.byId("workout-controls-next").click();
+  }
+
+  async previous(): Promise<void> {
+    await this.byId("workout-controls-previous").click();
+  }
+
+  /** Presses pause then next, `count` times in a row (pause toggles, so it alternates). */
+  async skipSets(count: number): Promise<void> {
+    for (let step = 0; step < count; step += 1) {
+      await this.pause();
+      await this.next();
+    }
+  }
+
+  async doubleTapSurface(): Promise<void> {
+    await this.root.evaluate((element) => {
+      const tap = (): void => {
+        const touch = new Touch({
+          identifier: 1,
+          target: element,
+          clientX: 200,
+          clientY: 400,
+        });
+        element.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            cancelable: true,
+            touches: [touch],
+          }),
+        );
+        element.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            cancelable: true,
+            changedTouches: [touch],
+          }),
+        );
+      };
+      tap();
+      tap();
+    });
+  }
+
+  async isControlsVisible(): Promise<boolean> {
+    return this.byId("workout-controls").isVisible();
+  }
+
+  async isPreviousEnabled(): Promise<boolean> {
+    return this.byId("workout-controls-previous").isEnabled();
+  }
+
+  async pauseControlLabel(): Promise<string | null> {
+    return this.byId("workout-controls-pause").getAttribute("aria-label");
+  }
+
+  async isPauseControlPressed(): Promise<boolean> {
+    const pressed = await this.byId("workout-controls-pause").getAttribute(
+      "aria-pressed",
+    );
+    return pressed === "true";
+  }
+
+  // --- header / status -----------------------------------------------------
+
+  async title(): Promise<string | null> {
+    return this.byId("workout-runner-title").textContent();
+  }
+
+  /** Visible status banner text (for example `PAUSED`), or `null` while running. */
+  async statusText(): Promise<string | null> {
+    return this.textOrNull(this.byId("workout-runner-status"));
+  }
+
+  async sessionElapsed(): Promise<string | null> {
+    return this.byId("workout-runner-session-elapsed-value").textContent();
+  }
+
+  // --- set progress ----------------------------------------------------------
+
+  async areSetIndicatorsVisible(): Promise<boolean> {
+    return this.byId("workout-set-indicators").isVisible();
+  }
+
+  async setIndicatorState(setIndex: number): Promise<string | null> {
+    return this.byId(`workout-set-indicator-${String(setIndex)}`).getAttribute(
+      "data-indicator-state",
     );
   }
 
-  async expectUpcomingSet(name: string): Promise<void> {
-    await expect(this.upcomingPanel).toHaveAttribute(
-      "aria-label",
-      `Next set: ${name}`,
+  // --- current / upcoming panels ------------------------------------------
+
+  async currentSetName(): Promise<string | null> {
+    const label = await this.byId("set-panel-current").getAttribute("aria-label");
+    return label?.replace(/^Current set: /u, "") ?? null;
+  }
+
+  async upcomingSetName(): Promise<string | null> {
+    const label = await this.byId("set-panel-upcoming").getAttribute("aria-label");
+    return label?.replace(/^Next set: /u, "") ?? null;
+  }
+
+  async currentSpeed(): Promise<string | null> {
+    return this.metric("speed").textContent();
+  }
+
+  async currentIncline(): Promise<string | null> {
+    return this.metric("incline").textContent();
+  }
+
+  async currentTime(): Promise<string | null> {
+    return this.metric("time").textContent();
+  }
+
+  async currentPanelText(): Promise<string> {
+    return this.byId("set-panel-current").innerText();
+  }
+
+  async upcomingSpeed(): Promise<string | null> {
+    return this.byId("set-panel-upcoming-speed").textContent();
+  }
+
+  async upcomingIncline(): Promise<string | null> {
+    return this.byId("set-panel-upcoming-incline").textContent();
+  }
+
+  async upcomingDuration(): Promise<string | null> {
+    return this.textOrNull(this.byId("set-panel-upcoming-duration"));
+  }
+
+  async upcomingPanelText(): Promise<string> {
+    return this.byId("set-panel-upcoming").innerText();
+  }
+
+  async upcomingEmptyMessage(): Promise<string | null> {
+    return this.textOrNull(this.byId("set-panel-upcoming-empty"));
+  }
+
+  async doesUpcomingSpeedChange(): Promise<boolean> {
+    const change = await this.byId("set-panel-upcoming-speed").getAttribute(
+      "data-upcoming-change",
+    );
+    return change === "true";
+  }
+
+  async doesUpcomingInclineChange(): Promise<boolean> {
+    const change = await this.byId("set-panel-upcoming-incline").getAttribute(
+      "data-upcoming-change",
+    );
+    return change === "true";
+  }
+
+  async showsSetNames(): Promise<boolean> {
+    const currentNameCount = await this.byId("set-panel-current-name").count();
+    const upcomingNameCount = await this.byId("set-panel-upcoming-name").count();
+    return currentNameCount + upcomingNameCount > 0;
+  }
+
+  // --- transition highlight ---------------------------------------------------
+
+  async isHighlighted(metric: RunnerMetric): Promise<boolean> {
+    const highlighted = await this.metric(metric).getAttribute("data-highlighted");
+    return highlighted === "true";
+  }
+
+  async highlightAnimationName(): Promise<string> {
+    return this.metric("time").evaluate(
+      (element) => getComputedStyle(element).animationName,
     );
   }
 
-  async expectHighlighted(locator: Locator): Promise<void> {
-    await expect(locator).toHaveAttribute("data-highlighted", "true");
+  async highlightAnimationPlayState(): Promise<string> {
+    return this.metric("time").evaluate(
+      (element) => getComputedStyle(element).animationPlayState,
+    );
   }
 
-  async expectNotHighlighted(locator: Locator): Promise<void> {
-    await expect(locator).not.toHaveAttribute("data-highlighted", "true");
+  // --- completion --------------------------------------------------------------
+
+  async isComplete(): Promise<boolean> {
+    return this.byId("workout-complete").isVisible();
+  }
+
+  async completeTotalTime(): Promise<string | null> {
+    return this.byId("workout-complete-total-time").textContent();
+  }
+
+  async completeTotalDistance(): Promise<string | null> {
+    return this.byId("workout-complete-total-distance").textContent();
+  }
+
+  async completeAverageSpeed(): Promise<string | null> {
+    return this.byId("workout-complete-average-speed").textContent();
+  }
+
+  async completeAverageIncline(): Promise<string | null> {
+    return this.byId("workout-complete-average-incline").textContent();
+  }
+
+  async restart(): Promise<void> {
+    await this.byId("workout-complete-restart").click();
+  }
+
+  async backFromCompletion(): Promise<void> {
+    await this.byId("workout-complete-back").click();
+  }
+
+  // --- intensity ------------------------------------------------------------------
+
+  async toggleIntensityEdit(): Promise<void> {
+    await this.byId("workout-runner-intensity-edit").click();
+  }
+
+  async increaseSpeedIntensity(): Promise<void> {
+    await this.byId("set-panel-current-speed-up").click();
+  }
+
+  async increaseInclineIntensity(): Promise<void> {
+    await this.byId("set-panel-current-incline-up").click();
+  }
+
+  async isIntensityEditOpen(): Promise<boolean> {
+    return this.byId("set-panel-current-speed-up").isVisible();
+  }
+
+  async speedIntensityLabel(): Promise<string | null> {
+    return this.textOrNull(this.byId("set-panel-current-speed-intensity"));
   }
 }

@@ -4,154 +4,123 @@ import {
   STORED_SETTINGS_VERSION,
 } from "@shared/data";
 
-import { expect, test } from "./settings.fixture.js";
+import { expect, test } from "../../../tests/fixtures.js";
+
+type StoredSettingsSnippet = {
+  version: number;
+  theme: string;
+};
 
 test.describe("Settings", () => {
-  test("back control returns to home", async ({ page, settingsPage }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await page.getByTestId("settings-back").click();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+  test.beforeEach(async ({ settings }) => {
+    await settings.open();
+    await settings.waitUntilReady();
   });
 
-  test("shows intensity edit timeout presets", async ({ settingsPage }) => {
-    await expect(settingsPage.getByTestId("settings-intensity-edit-timeout")).toBeVisible();
-    await expect(
-      settingsPage.getByTestId("settings-intensity-edit-timeout-30"),
-    ).toHaveAttribute("aria-pressed", "true");
+  test("back control returns to home", async ({ settings, home }) => {
+    await settings.back();
+    await home.waitUntilReady();
+    const homeVisible = await home.isVisible();
+    expect(homeVisible).toBe(true);
   });
 
-  test("toggles blink dim preference and persists", async ({ page, settingsPage }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-dim",
-      "on",
-    );
+  test("shows intensity edit timeout presets", async ({ settings }) => {
+    const timeoutListed = await settings.isIntensityEditTimeoutListed();
+    const defaultTimeoutSelected = await settings.isIntensityEditTimeoutSelected(30);
+    expect(timeoutListed).toBe(true);
+    expect(defaultTimeoutSelected).toBe(true);
+  });
 
-    await page.getByTestId("settings-blink-dim-toggle").click();
-    await expect(page.getByTestId("settings-blink-dim-toggle")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-dim",
-      "off",
-    );
+  test("toggles blink dim preference and persists", async ({
+    settings,
+    documentRoot,
+    device,
+  }) => {
+    await expect.poll(() => documentRoot.blinkDim()).toBe("on");
 
-    await page.reload();
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-dim",
-      "off",
-    );
+    await settings.toggle("blink-dim");
+    await expect.poll(() => settings.isOn("blink-dim")).toBe(false);
+    await expect.poll(() => documentRoot.blinkDim()).toBe("off");
+
+    await device.reload();
+    await settings.waitUntilReady();
+    await expect.poll(() => documentRoot.blinkDim()).toBe("off");
   });
 
   test("toggles keep screen awake preference and persists", async ({
-    page,
-    settingsPage,
+    settings,
+    device,
   }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(
-      page.getByTestId("settings-keep-screen-awake-toggle"),
-    ).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => settings.isOn("keep-screen-awake")).toBe(true);
 
-    await page.getByTestId("settings-keep-screen-awake-toggle").click();
-    await expect(
-      page.getByTestId("settings-keep-screen-awake-toggle"),
-    ).toHaveAttribute("aria-checked", "false");
+    await settings.toggle("keep-screen-awake");
+    await expect.poll(() => settings.isOn("keep-screen-awake")).toBe(false);
 
-    await page.reload();
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(
-      page.getByTestId("settings-keep-screen-awake-toggle"),
-    ).toHaveAttribute("aria-checked", "false");
+    await device.reload();
+    await settings.waitUntilReady();
+    await expect.poll(() => settings.isOn("keep-screen-awake")).toBe(false);
   });
 
   test("toggles blink accent preference and persists", async ({
-    page,
-    settingsPage,
+    settings,
+    documentRoot,
+    device,
   }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-accent",
-      "on",
-    );
+    await expect.poll(() => documentRoot.blinkAccent()).toBe("on");
 
-    await page.getByTestId("settings-blink-accent-toggle").click();
-    await expect(page.getByTestId("settings-blink-accent-toggle")).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-accent",
-      "off",
-    );
+    await settings.toggle("blink-accent");
+    await expect.poll(() => settings.isOn("blink-accent")).toBe(false);
+    await expect.poll(() => documentRoot.blinkAccent()).toBe("off");
 
-    await page.reload();
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-blink-accent",
-      "off",
-    );
+    await device.reload();
+    await settings.waitUntilReady();
+    await expect.poll(() => documentRoot.blinkAccent()).toBe("off");
   });
 
   test("migrates legacy theme storage into unified settings", async ({
-    page,
-    settingsPage,
+    settings,
+    documentRoot,
+    storage,
   }) => {
-    await page.addInitScript(
-      ({ legacyKey, settingsKey }) => {
-        window.localStorage.setItem(legacyKey, "light");
-        window.localStorage.removeItem(settingsKey);
-      },
-      {
-        legacyKey: LEGACY_THEME_STORAGE_KEY,
-        settingsKey: SETTINGS_STORAGE_KEY,
-      },
-    );
-    await page.goto("/settings");
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-theme",
-      "light",
-    );
+    await storage.seedRawBeforeLoad(LEGACY_THEME_STORAGE_KEY, "light");
+    await storage.removeBeforeLoad(SETTINGS_STORAGE_KEY);
+    await settings.open();
+    await settings.waitUntilReady();
+    await expect.poll(() => documentRoot.theme()).toBe("light");
 
-    const stored = await page.evaluate((key) => window.localStorage.getItem(key), SETTINGS_STORAGE_KEY);
+    const storedSettings = await storage.readJson(SETTINGS_STORAGE_KEY);
+    const stored = storedSettings as StoredSettingsSnippet | null;
     expect(stored).not.toBeNull();
-    const parsed = JSON.parse(stored ?? "{}") as { version: number; theme: string };
-    expect(parsed.version).toBe(STORED_SETTINGS_VERSION);
-    expect(parsed.theme).toBe("light");
+    expect(stored?.version).toBe(STORED_SETTINGS_VERSION);
+    expect(stored?.theme).toBe("light");
   });
 
   test("toggles allow analytics preference and persists", async ({
-    page,
-    settingsPage,
+    settings,
+    device,
   }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(
-      page.getByTestId("settings-allow-analytics-toggle"),
-    ).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => settings.isOn("allow-analytics")).toBe(true);
 
-    await page.getByTestId("settings-allow-analytics-toggle").click();
-    await expect(
-      page.getByTestId("settings-allow-analytics-toggle"),
-    ).toHaveAttribute("aria-checked", "false");
+    await settings.toggle("allow-analytics");
+    await expect.poll(() => settings.isOn("allow-analytics")).toBe(false);
 
-    await page.reload();
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(
-      page.getByTestId("settings-allow-analytics-toggle"),
-    ).toHaveAttribute("aria-checked", "false");
+    await device.reload();
+    await settings.waitUntilReady();
+    await expect.poll(() => settings.isOn("allow-analytics")).toBe(false);
   });
 
-  test("toggles theme and persists after reload", async ({ page, settingsPage }) => {
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute("data-theme", "dark");
+  test("toggles theme and persists after reload", async ({
+    settings,
+    documentRoot,
+    device,
+  }) => {
+    await expect.poll(() => documentRoot.theme()).toBe("dark");
 
-    await page.getByTestId("settings-theme-toggle").click();
-    await expect(page.getByTestId("document-root")).toHaveAttribute("data-theme", "light");
+    await settings.toggleTheme();
+    await expect.poll(() => documentRoot.theme()).toBe("light");
 
-    await page.reload();
-    await expect(settingsPage.getByTestId("settings-view")).toBeVisible();
-    await expect(page.getByTestId("document-root")).toHaveAttribute("data-theme", "light");
+    await device.reload();
+    await settings.waitUntilReady();
+    await expect.poll(() => documentRoot.theme()).toBe("light");
   });
 });

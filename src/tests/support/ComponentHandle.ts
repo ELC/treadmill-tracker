@@ -1,7 +1,7 @@
-import type { Locator } from "@playwright/test";
-
-/** Shared shape for View / Component objects (small surface, no page-wide helpers). */
+/**
+ * Shared shape for View / Component objects. Locators stay private; specs only
+ * call behaviour methods and assert (with `expect` / `expect.poll`) on what they return.
+ */
 export type ComponentHandle = {
-  readonly root: Locator;
-  expectReady(): Promise<void>;
+  waitUntilReady(): Promise<void>;
 };

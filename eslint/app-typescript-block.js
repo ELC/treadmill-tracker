@@ -36,6 +36,24 @@ export const appTypescriptBlock = {
       "warn",
       { allowConstantExport: true },
     ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "CallExpression > AwaitExpression",
+        message:
+          "Do not await inside a call's arguments. Assign `const result = await ...;` first, then use it.",
+      },
+      {
+        selector: "MemberExpression > AwaitExpression.object",
+        message:
+          "Do not use `(await x).prop`. Assign `const result = await x;` first.",
+      },
+      {
+        selector: ":matches(BinaryExpression, LogicalExpression, UnaryExpression) > AwaitExpression",
+        message:
+          "Do not await inside an expression. Assign `const result = await ...;` first.",
+      },
+    ],
     "treadmill-tracker/bem-class-name": "off",
     "treadmill-tracker/css-module-class-name": "error",
     "treadmill-tracker/css-module-export-key": "error",

@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base } from "@playwright/test";
 
 import { WorkoutRunnerView } from "./WorkoutRunnerView.js";
 import { WorkoutStartView } from "./WorkoutStartView.js";
@@ -16,5 +16,3 @@ export const test = base.extend<WorkoutRunnerFixtures>({
     await use(new WorkoutStartView(page));
   },
 });
-
-export { expect };

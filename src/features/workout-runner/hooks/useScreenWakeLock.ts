@@ -1,31 +1,9 @@
 import { useEffect, useRef } from "react";
 
+import { getScreenWakeLock, type WakeLockSentinel } from "@shared/shell";
+
 import { WorkoutSessionStatus } from "../models/index.js";
 import type { WorkoutSessionStatus as WorkoutSessionStatusValue } from "../models/index.js";
-
-export type WakeLockSentinel = {
-  released: boolean;
-  release: () => Promise<void>;
-  addEventListener: (
-    type: "release",
-    listener: () => void,
-    options?: boolean | AddEventListenerOptions,
-  ) => void;
-  removeEventListener: (type: "release", listener: () => void) => void;
-};
-
-type NavigatorWakeLock = Navigator & {
-  wakeLock: {
-    request: (type: "screen") => Promise<WakeLockSentinel>;
-  };
-};
-
-function navigatorWakeLockApi(): NavigatorWakeLock["wakeLock"] | null {
-  if (typeof navigator === "undefined" || !("wakeLock" in navigator)) {
-    return null;
-  }
-  return (navigator as NavigatorWakeLock).wakeLock;
-}
 
 export function useScreenWakeLock(
   enabled: boolean,
@@ -36,8 +14,8 @@ export function useScreenWakeLock(
     enabled && sessionStatus === WorkoutSessionStatus.Running;
 
   useEffect(() => {
-    const wakeLock = navigatorWakeLockApi();
-    if (wakeLock === null) {
+    const wakeLock = getScreenWakeLock();
+    if (!wakeLock.supported) {
       return;
     }
 
@@ -65,7 +43,7 @@ export function useScreenWakeLock(
         return;
       }
       try {
-        const sentinel = await wakeLock.request("screen");
+        const sentinel = await wakeLock.request();
         if (cancelled) {
           await sentinel.release();
           return;

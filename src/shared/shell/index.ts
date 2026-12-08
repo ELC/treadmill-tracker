@@ -15,8 +15,11 @@ export {
   WorkoutSetTransitionKind,
   workoutEventBaseParams,
   workoutSetViewParams,
+  getScreenWakeLock,
 } from "@shared/services";
 export type {
+  ScreenWakeLock,
+  WakeLockSentinel,
   WorkoutAnalyticsSource,
   WorkoutEventBaseInput,
   WorkoutSetViewParams,

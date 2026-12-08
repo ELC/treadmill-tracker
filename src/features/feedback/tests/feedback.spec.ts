@@ -1,162 +1,185 @@
-import { findGtagEventParams, readDataLayer } from "@tests/support";
-
 import { FEEDBACK_CONTACT_ENTRY, FEEDBACK_TEXT_ENTRY } from "../feedbackForm.js";
 
-import { expect, test } from "./feedback.fixture.js";
+import { expect, test } from "../../../tests/fixtures.js";
 
 test.describe("Feedback", () => {
-  test("home row opens feedback and back returns home", async ({ page, feedback }) => {
-    await page.goto("/");
-    await page.getByTestId("home-feedback").click();
-    await feedback.expectReady();
-    await feedback.back.click();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+  test("home row opens feedback and back returns home", async ({
+    app,
+    home,
+    feedback,
+  }) => {
+    await app.open();
+    await home.open("feedback");
+    await feedback.waitUntilReady();
+    await feedback.back();
+    await home.waitUntilReady();
+    const homeVisible = await home.isVisible();
+    expect(homeVisible).toBe(true);
   });
 
-  test("sends feedback and email to the Google Form", async ({ page, feedback }) => {
+  test("sends feedback and email to the Google Form", async ({
+    device,
+    feedback,
+    analytics,
+  }) => {
     await feedback.open();
-    await feedback.expectReady();
-    await feedback.text.fill("  Love the intensity steppers  ");
-    await feedback.email.fill("runner@example.com");
-    await feedback.send.click();
+    await feedback.waitUntilReady();
+    await feedback.write("  Love the intensity steppers  ");
+    await feedback.provideEmail("runner@example.com");
+    await feedback.send();
 
-    await expect(feedback.sentPanel).toBeVisible();
-    await expect(page).toHaveURL(/\/feedback\/thanks\?contact=provided$/u);
-    await expect(feedback.sentEmoji).toHaveText("💌");
+    await expect.poll(() => feedback.isSent()).toBe(true);
+    await expect
+      .poll(() => device.path())
+      .toMatch(/\/feedback\/thanks\?contact=provided$/u);
+    await expect.poll(() => feedback.sentEmoji()).toBe("💌");
     expect(feedback.submissions).toHaveLength(1);
     const [submission] = feedback.submissions;
     expect(submission?.get(FEEDBACK_TEXT_ENTRY)).toBe("Love the intensity steppers");
     expect(submission?.get(FEEDBACK_CONTACT_ENTRY)).toBe("runner@example.com");
 
     await expect
-      .poll(async () => findGtagEventParams(await readDataLayer(page), "feedback_submit"))
+      .poll(() => analytics.events("feedback_submit"))
       .toEqual([expect.objectContaining({ has_contact: true })]);
   });
 
-  test("omits the contact entry when email is empty", async ({ page, feedback }) => {
+  test("omits the contact entry when email is empty", async ({
+    device,
+    feedback,
+    analytics,
+  }) => {
     await feedback.open();
-    await feedback.text.fill("Needs a dark mode toggle on the runner");
-    await feedback.send.click();
+    await feedback.write("Needs a dark mode toggle on the runner");
+    await feedback.send();
 
-    await expect(feedback.sentPanel).toBeVisible();
-    await expect(page).toHaveURL(/\/feedback\/thanks\?contact=omitted$/u);
-    await expect(feedback.sentEmoji).toHaveText("🙏");
+    await expect.poll(() => feedback.isSent()).toBe(true);
+    await expect
+      .poll(() => device.path())
+      .toMatch(/\/feedback\/thanks\?contact=omitted$/u);
+    await expect.poll(() => feedback.sentEmoji()).toBe("🙏");
     expect(feedback.submissions[0]?.has(FEEDBACK_CONTACT_ENTRY)).toBe(false);
     await expect
-      .poll(async () => findGtagEventParams(await readDataLayer(page), "feedback_submit"))
+      .poll(() => analytics.events("feedback_submit"))
       .toEqual([expect.objectContaining({ has_contact: false })]);
   });
 
   test("long feedback scrolls inside the textarea, not the page", async ({
-    page,
+    device,
     feedback,
   }) => {
-    await page.setViewportSize({ width: 390, height: 700 });
+    await device.resizeViewport(390, 700);
     await feedback.open();
-    await feedback.text.fill(Array.from({ length: 80 }, (_, line) => `line ${String(line)}`).join("\n"));
-
-    const textScrolls = await feedback.text.evaluate(
-      (element) => element.scrollHeight > element.clientHeight,
+    await feedback.write(
+      Array.from({ length: 80 }, (_, line) => `line ${String(line)}`).join("\n"),
     );
+
+    const textScrolls = await feedback.doesTextScrollInternally();
+    const sendBottomEdge = await feedback.sendBottomEdge();
+    const pageScrolls = await feedback.doesPageScroll();
     expect(textScrolls).toBe(true);
-    const sendBox = await feedback.send.boundingBox();
-    expect((sendBox?.y ?? Infinity) + (sendBox?.height ?? 0)).toBeLessThanOrEqual(700);
-    const pageScrolls = await feedback.root.evaluate((element) => {
-      const scroller = element.parentElement;
-      return scroller !== null && scroller.scrollHeight > scroller.clientHeight;
-    });
+    expect(sendBottomEdge).toBeLessThanOrEqual(700);
     expect(pageScrolls).toBe(false);
   });
 
   test("send stays disabled until feedback has text", async ({ feedback }) => {
     await feedback.open();
-    await expect(feedback.send).toBeDisabled();
-    await feedback.text.fill("   ");
-    await expect(feedback.send).toBeDisabled();
-    await feedback.text.fill("Great app");
-    await expect(feedback.send).toBeEnabled();
+    await expect.poll(() => feedback.canSend()).toBe(false);
+    await feedback.write("   ");
+    await expect.poll(() => feedback.canSend()).toBe(false);
+    await feedback.write("Great app");
+    await expect.poll(() => feedback.canSend()).toBe(true);
   });
 
   test("does not send an invalid email", async ({ feedback }) => {
     await feedback.open();
-    await feedback.text.fill("Great app");
-    await feedback.email.fill("not an email");
-    await feedback.send.click();
+    await feedback.write("Great app");
+    await feedback.provideEmail("not an email");
+    await feedback.send();
 
-    await expect(feedback.sentPanel).toBeHidden();
+    const sent = await feedback.isSent();
+    expect(sent).toBe(false);
     expect(feedback.submissions).toHaveLength(0);
   });
 
-  test("disables send while offline", async ({ page, feedback }) => {
+  test("disables send while offline", async ({ device, feedback }) => {
     await feedback.open();
-    await feedback.text.fill("Great app");
-    await page.context().setOffline(true);
+    await feedback.write("Great app");
+    await device.goOffline();
 
-    await expect(feedback.offlineNotice).toBeVisible();
-    await expect(feedback.send).toBeDisabled();
+    await expect.poll(() => feedback.isOfflineNoticeVisible()).toBe(true);
+    await expect.poll(() => feedback.canSend()).toBe(false);
 
-    await page.context().setOffline(false);
-    await expect(feedback.offlineNotice).toBeHidden();
-    await expect(feedback.send).toBeEnabled();
+    await device.goOnline();
+    await expect.poll(() => feedback.isOfflineNoticeVisible()).toBe(false);
+    await expect.poll(() => feedback.canSend()).toBe(true);
   });
 
   test("keeps the text and shows an error when sending fails", async ({
-    page,
     feedback,
+    analytics,
   }) => {
     await feedback.failSubmissions();
     await feedback.open();
-    await feedback.text.fill("Timer skipped a set");
-    await feedback.send.click();
+    await feedback.write("Timer skipped a set");
+    await feedback.send();
 
-    await expect(feedback.errorNotice).toBeVisible();
-    await expect(feedback.text).toHaveValue("Timer skipped a set");
-    await expect(feedback.send).toBeEnabled();
+    await expect.poll(() => feedback.isErrorVisible()).toBe(true);
+    const keptText = await feedback.writtenText();
+    const canSendAgain = await feedback.canSend();
+    expect(keptText).toBe("Timer skipped a set");
+    expect(canSendAgain).toBe(true);
     await expect
-      .poll(async () =>
-        findGtagEventParams(await readDataLayer(page), "feedback_submit_error"),
-      )
+      .poll(() => analytics.events("feedback_submit_error"))
       .toEqual([expect.objectContaining({ has_contact: false })]);
   });
 
   test("browser back from the thank-you page skips the sent form", async ({
-    page,
+    app,
+    device,
+    home,
     feedback,
   }) => {
-    await page.goto("/");
-    await page.getByTestId("home-feedback").click();
-    await feedback.text.fill("Great app");
-    await feedback.send.click();
-    await expect(feedback.sentPanel).toBeVisible();
+    await app.open();
+    await home.open("feedback");
+    await feedback.write("Great app");
+    await feedback.send();
+    await expect.poll(() => feedback.isSent()).toBe(true);
 
-    await page.goBack();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+    await device.goBack();
+    await home.waitUntilReady();
+    const homeVisible = await home.isVisible();
+    expect(homeVisible).toBe(true);
   });
 
   test("thank-you URL opens directly with the matching emoji", async ({
-    page,
     feedback,
   }) => {
-    await page.goto("/feedback/thanks?contact=provided");
-    await expect(feedback.sentEmoji).toHaveText("💌");
-    await page.goto("/feedback/thanks");
-    await expect(feedback.sentEmoji).toHaveText("🙏");
+    await feedback.openThanks("?contact=provided");
+    await expect.poll(() => feedback.sentEmoji()).toBe("💌");
+    await feedback.openThanks();
+    await expect.poll(() => feedback.sentEmoji()).toBe("🙏");
     expect(feedback.submissions).toHaveLength(0);
   });
 
-  test("send more feedback starts an empty form", async ({ page, feedback }) => {
+  test("send more feedback starts an empty form", async ({
+    device,
+    home,
+    feedback,
+  }) => {
     await feedback.open();
-    await feedback.text.fill("First note");
-    await feedback.send.click();
-    await expect(feedback.sentPanel).toBeVisible();
+    await feedback.write("First note");
+    await feedback.send();
+    await expect.poll(() => feedback.isSent()).toBe(true);
 
-    await feedback.sendMore.click();
-    await expect(page).toHaveURL(/\/feedback$/u);
-    await expect(feedback.text).toHaveValue("");
+    await feedback.sendMore();
+    await expect.poll(() => device.path()).toMatch(/\/feedback$/u);
+    await expect.poll(() => feedback.writtenText()).toBe("");
 
-    await feedback.text.fill("Second note");
-    await feedback.send.click();
-    await feedback.home.click();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+    await feedback.write("Second note");
+    await feedback.send();
+    await feedback.goHome();
+    await home.waitUntilReady();
+    const homeVisible = await home.isVisible();
+    expect(homeVisible).toBe(true);
   });
 });

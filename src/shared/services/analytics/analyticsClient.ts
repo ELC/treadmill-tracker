@@ -1,7 +1,18 @@
 import type { AnalyticsEventParams, PageViewParams } from "./analyticsEvent.js";
 import { getGtagWindow, type GtagWindow } from "./gtagWindow.js";
 
-export class NoopAnalytics {
+/** Port between the dispatch controller and an analytics backend (gtag in production, a fake in e2e). */
+export type AnalyticsTransport = {
+  load(): void;
+  pageView(path: string, title: string, location: string): void;
+  event(name: string, params: AnalyticsEventParams): void;
+  enable(): void;
+  disable(): void;
+};
+
+export class NoopAnalytics implements AnalyticsTransport {
+  load(): void {}
+
   pageView(): void {}
 
   event(): void {}
@@ -11,7 +22,7 @@ export class NoopAnalytics {
   disable(): void {}
 }
 
-export class GtagAnalytics {
+export class GtagAnalytics implements AnalyticsTransport {
   private loaded = false;
 
   constructor(private readonly measurementId: string) {}

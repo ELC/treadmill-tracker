@@ -1,15 +1,15 @@
 import type { AnalyticsEventInput, AnalyticsEventParams } from "./analyticsEvent.js";
-import { GtagAnalytics, NoopAnalytics } from "./analyticsClient.js";
+import { NoopAnalytics, type AnalyticsTransport } from "./analyticsClient.js";
 import { OfflineAnalyticsQueue } from "./offlineAnalyticsQueue.js";
 
 export type AnalyticsDispatchOptions = {
-  client: NoopAnalytics | GtagAnalytics;
+  client: AnalyticsTransport;
   queue: OfflineAnalyticsQueue;
   enabled: boolean;
 };
 
 export class AnalyticsDispatchController {
-  private readonly client: NoopAnalytics | GtagAnalytics;
+  private readonly client: AnalyticsTransport;
 
   private readonly queue: OfflineAnalyticsQueue;
 
@@ -25,15 +25,11 @@ export class AnalyticsDispatchController {
     this.enabled = enabled;
     if (!enabled) {
       this.queue.clear();
-      if (this.client instanceof GtagAnalytics) {
-        this.client.disable();
-      }
+      this.client.disable();
       return;
     }
-    if (this.client instanceof GtagAnalytics) {
-      this.client.load();
-      this.client.enable();
-    }
+    this.client.load();
+    this.client.enable();
   }
 
   trackEvent(input: AnalyticsEventInput): void {

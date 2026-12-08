@@ -1,4 +1,4 @@
-import { expect, test } from "./app.fixture.js";
+import { expect, test } from "../../tests/fixtures.js";
 
 type WebAppManifestSnippet = {
   name?: string;
@@ -6,14 +6,13 @@ type WebAppManifestSnippet = {
 };
 
 test.describe("App shell (production build)", () => {
-  test("exposes a web app manifest for install", async ({ page, app }) => {
+  test("exposes a web app manifest for install", async ({ app, device }) => {
     await app.open();
-    await app.expectReady();
+    await app.waitUntilReady();
 
-    const manifestResponse = await page.request.get("/manifest.webmanifest");
-    expect(manifestResponse.ok()).toBeTruthy();
-    const manifestBody: unknown = await manifestResponse.json();
-    const manifest = manifestBody as WebAppManifestSnippet;
+    const manifestResponse = await device.fetchJson("/manifest.webmanifest");
+    expect(manifestResponse.ok).toBeTruthy();
+    const manifest = manifestResponse.body as WebAppManifestSnippet;
     expect(manifest.name).toBe("Treadmill Tracker");
     expect(manifest.display).toBe("standalone");
   });

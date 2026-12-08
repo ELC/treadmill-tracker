@@ -1,51 +1,57 @@
-import { expect, test } from "./app.fixture.js";
+import { expect, test } from "../../tests/fixtures.js";
 
 test.describe("App shell", () => {
-  test("start page back control returns to home", async ({ page, app }) => {
+  test("start page back control returns to home", async ({
+    app,
+    home,
+    workoutStart,
+  }) => {
     await app.open();
-    await app.expectReady();
-    await page.getByTestId("home-start").click();
-    await expect(page.getByTestId("workout-start")).toBeVisible();
-    await expect(page.getByTestId("workout-start-title")).toHaveText("Start workout");
-    await page.getByTestId("workout-start-back").click();
-    await app.expectReady();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+    await app.waitUntilReady();
+    await home.open("start");
+    await workoutStart.waitUntilReady();
+    await expect.poll(() => workoutStart.title()).toBe("Start workout");
+
+    await workoutStart.back();
+    await app.waitUntilReady();
+    await home.waitUntilReady();
+    const homeVisible = await home.isVisible();
+    expect(homeVisible).toBe(true);
   });
 
-  test("start accent tile uses accent text on light theme", async ({ page, app }) => {
+  test("start accent tile uses accent text on light theme", async ({
+    app,
+    home,
+    settings,
+    documentRoot,
+  }) => {
     await app.open();
-    await app.expectReady();
-    await page.goto("/settings");
-    await page.getByTestId("settings-theme-toggle").click();
-    await expect(page.getByTestId("document-root")).toHaveAttribute(
-      "data-theme",
-      "light",
-    );
-    await page.goto("/");
-    await expect(page.getByTestId("home-menu")).toBeVisible();
+    await app.waitUntilReady();
+    await settings.open();
+    await settings.toggleTheme();
+    await expect.poll(() => documentRoot.theme()).toBe("light");
 
-    const startColor = await page
-      .getByTestId("home-start")
-      .evaluate((element) => getComputedStyle(element).color);
-    const planColor = await page
-      .getByTestId("home-plan")
-      .evaluate((element) => getComputedStyle(element).color);
+    await app.open();
+    await home.waitUntilReady();
+
+    const startColor = await home.rowTextColor("start");
+    const planColor = await home.rowTextColor("plan");
     expect(startColor).not.toEqual(planColor);
   });
 
-  test("shows home rows for every feature", async ({ page, app }) => {
+  test("shows home rows for every feature", async ({ app, home }) => {
     await app.open();
-    await app.expectReady();
-    await expect(page.getByTestId("home-menu")).toBeVisible();
-    await expect(page.getByTestId("home-start")).toHaveAttribute("href", "/start");
-    await expect(page.getByTestId("home-plan")).toHaveAttribute("href", "/plan");
-    await expect(page.getByTestId("home-settings")).toHaveAttribute(
-      "href",
-      "/settings",
-    );
-    await expect(page.getByTestId("home-feedback")).toHaveAttribute(
-      "href",
-      "/feedback",
-    );
+    await app.waitUntilReady();
+    await home.waitUntilReady();
+
+    const startLink = await home.rowLink("start");
+    const planLink = await home.rowLink("plan");
+    const settingsLink = await home.rowLink("settings");
+    const feedbackLink = await home.rowLink("feedback");
+
+    expect(startLink).toBe("/start");
+    expect(planLink).toBe("/plan");
+    expect(settingsLink).toBe("/settings");
+    expect(feedbackLink).toBe("/feedback");
   });
 });
