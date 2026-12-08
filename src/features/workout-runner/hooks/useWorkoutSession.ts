@@ -1,74 +1,54 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
-import {
-  parseWorkoutSessionSnapshot,
-  StartedWorkoutSessionState,
-  type Workout,
-  type WorkoutSessionSnapshot,
-  type WorkoutSessionState,
+import type {
+  SessionRunStatistics,
+  Workout,
+  WorkoutIntensity,
+  WorkoutSessionSnapshot,
 } from "../models/index.js";
+import { WorkoutSession } from "../session/index.js";
 import type { WorkoutSessionActions } from "./workoutSessionActions.js";
-import {
-  CommitNoSessionTransition,
-  WorkoutSessionController,
-  type CommitSessionTransitionInput,
-} from "../session/index.js";
-import type { SessionStatisticsActions } from "./useSessionStatistics.js";
 
 export type { WorkoutSessionActions } from "./workoutSessionActions.js";
 
 const MS_PER_SECOND = 1000;
 const TIMER_POLL_MS = 250;
 
-export type UseWorkoutSessionReturn = WorkoutSessionActions & {
+export type UseWorkoutSessionState = {
   snapshot: WorkoutSessionSnapshot;
+  sessionStatistics: SessionRunStatistics;
 };
 
-/**
- * React adapter for {@link WorkoutSessionController}. Every transition is
- * reported to **`recordTransition`** in the same synchronous turn as
- * **`setState`** so credits line up with UI commits (React 18 batching).
- */
+export type UseWorkoutSessionReturn = WorkoutSessionActions &
+  UseWorkoutSessionState;
+
+/** React adapter for {@link WorkoutSession}: owns the wall-clock timer. */
 export function useWorkoutSession(
   workout: Workout,
-  statisticsActions: SessionStatisticsActions,
+  intensity: WorkoutIntensity,
 ): UseWorkoutSessionReturn {
-  const { recordTransition, resetStatistics } = statisticsActions;
+  const [session, setSession] = useState(() => WorkoutSession.start(workout));
 
-  const controller = useMemo(
-    () => WorkoutSessionController.forWorkout(workout),
-    [workout],
-  );
-
-  const [state, setState] = useState<WorkoutSessionState>(() =>
-    StartedWorkoutSessionState.fromWorkout(workout),
-  );
-  const [stateWorkout, setStateWorkout] = useState(workout);
-
-  if (stateWorkout !== workout) {
-    setStateWorkout(workout);
-    setState(controller.sessionState);
+  if (session.workout !== workout) {
+    setSession(WorkoutSession.start(workout));
   }
 
-  const commit = useCallback(
-    (transition: CommitSessionTransitionInput) => {
-      const recordInput = controller.advance(transition);
-      if (recordInput instanceof CommitNoSessionTransition) {
-        return;
-      }
-      recordTransition(recordInput);
-      setState(recordInput.next);
-    },
-    [controller, recordTransition],
-  );
+  const intensityRef = useRef(intensity);
+  useLayoutEffect(() => {
+    intensityRef.current = intensity;
+  }, [intensity]);
+
+  const isTimerActive = session.isTimerActive;
 
   useEffect(() => {
-    if (!state.isTimerActive) {
+    if (!isTimerActive) {
       return;
     }
 
@@ -86,7 +66,7 @@ export function useWorkoutSession(
       const dueSeconds = Math.floor((now - lastCountedAt) / MS_PER_SECOND);
       lastCountedAt += dueSeconds * MS_PER_SECOND;
       for (let tick = 0; tick < dueSeconds; tick += 1) {
-        commit(controller.elapsedTickCommit());
+        setSession((current) => current.tick(intensityRef.current));
       }
     };
 
@@ -97,45 +77,37 @@ export function useWorkoutSession(
       window.clearInterval(timerId);
       document.removeEventListener("visibilitychange", commitElapsedSeconds);
     };
-  }, [commit, controller, state.isTimerActive]);
+  }, [isTimerActive]);
 
-  const snapshot = useMemo(
-    () => parseWorkoutSessionSnapshot(workout, state),
-    [state, workout],
-  );
+  const snapshot = useMemo(() => session.snapshot, [session]);
 
   const pause = useCallback(() => {
-    const transition = controller.pauseCommit();
-    commit(transition);
-  }, [commit, controller]);
+    setSession((current) => current.pause());
+  }, []);
 
   const resume = useCallback(() => {
-    const transition = controller.resumeCommit();
-    commit(transition);
-  }, [commit, controller]);
+    setSession((current) => current.resume());
+  }, []);
 
   const goToNextSet = useCallback(() => {
-    const transition = controller.goToNextSetCommit();
-    commit(transition);
-  }, [commit, controller]);
+    setSession((current) => current.goToNextSet());
+  }, []);
 
   const goToPreviousSet = useCallback(() => {
-    const transition = controller.goToPreviousSetCommit();
-    commit(transition);
-  }, [commit, controller]);
+    setSession((current) => current.goToPreviousSet());
+  }, []);
 
   const restartSession = useCallback(() => {
-    resetStatistics();
-    setState(controller.restartSessionState());
-  }, [controller, resetStatistics]);
+    setSession((current) => current.restart());
+  }, []);
 
   const backFromCompletion = useCallback(() => {
-    const transition = controller.backFromCompletionCommit();
-    commit(transition);
-  }, [commit, controller]);
+    setSession((current) => current.backFromCompletion());
+  }, []);
 
   return {
     snapshot,
+    sessionStatistics: session.statistics,
     pause,
     resume,
     goToNextSet,

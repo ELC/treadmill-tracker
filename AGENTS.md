@@ -319,8 +319,8 @@ it in `custom-rules.js`, and document it here.
   **`history.replaceState`** so **`?workout=`** is always present. Optional
   **`speedIntensity`** and **`inclineIntensity`** query params carry runner
   **Intensity** (see `GLOSSARY.md`). **`WorkoutRunner`** calls **`useActiveWorkout`**,
-  **`useWorkoutIntensity`**, **`useSessionStatistics(workout, intensity)`**,
-  and **`useWorkoutSession(workout, statisticsActions)`**; **`useIntensityEditMode`**
+  **`useWorkoutIntensity`**, and **`useWorkoutSession(workout, intensity)`**;
+  **`useIntensityEditMode`**
   governs pencil edit UI (idle timeout from **`intensityEditTimeout`** in settings).
 - **Data layer:** import workout types and catalog via **`@shared/data`**;
   persisted workouts via **`workoutStorageController`** (`src/shared/data/workoutStorage.ts`),
@@ -348,7 +348,7 @@ it in `custom-rules.js`, and document it here.
   whole steps to every set's baseline without mutating stored workouts. Each metric
   checks its own limits (speed/incline caps in `workoutMetricLimits.ts`). A step
   applies only if at least one set's displayed value changes. **`WorkoutSessionSnapshot.withIntensity`**
-  drives UI; **`SessionStatisticsController`** credits elapsed seconds at the
+  drives UI; **`WorkoutSession.tick(intensity)`** credits elapsed seconds at the
   intensity-adjusted speed/incline of the active set.
 - **Screen wake lock:** When **`keepScreenAwake`** is on (default), **`useScreenWakeLock`**
   holds the [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API)
@@ -362,21 +362,19 @@ it in `custom-rules.js`, and document it here.
   **touchend** on **`button`** elements is ignored so stepper taps do not pause.
   Horizontal swipes are not intercepted so the browser can use system back /
   forward gestures.
-  **`useSessionStatistics(workout, intensity)`** is a thin React adapter for
-  **`SessionStatisticsController`** (`src/features/workout-runner/session/sessionStatisticsController.ts`):
-  it owns **`sessionStatistics`** as **`SessionRunStatistics`** and exposes
-  **`recordTransition`** / **`resetStatistics`**, mirroring **`useWorkoutSession`**'s
-  shape. **`useWorkoutSession(workout, statisticsActions)`** is a thin React adapter for
-  **`WorkoutSessionController`** (`src/features/workout-runner/session/workoutSessionController.ts`;
-  commit types in `src/features/workout-runner/session/recordSessionTransitionInput.ts`):
-  guards and domain transitions live on the controller (`*Commit()` →
-  **`CommitSessionTransitionInput`**, including **`CommitNoSessionTransition`** for
-  no-ops); the hook **`commit`** uses **`instanceof`** to skip no-ops, then
-  calls **`recordTransition`** then **`setState`** in one turn (timer uses
-  **`elapsedTickCommit()`**). The timer counts **wall-clock** seconds
+  **`WorkoutSession`** (`src/features/workout-runner/session/workoutSession.ts`)
+  is an immutable value holding the session state and its
+  **`SessionRunStatistics`** together. Guards and transitions live there:
+  **`tick(intensity)`**, **`pause`**, **`resume`**, **`goToNextSet`**,
+  **`goToPreviousSet`**, **`backFromCompletion`**, **`restart`** each return
+  the next session (statistics credited in the same step), or `this` for a
+  no-op so React skips the render. **`useWorkoutSession(workout, intensity)`**
+  is the thin React adapter: one `useState<WorkoutSession>` plus the timer.
+  The timer counts **wall-clock** seconds
   (`Date.now()`), not interval callbacks: it polls and on `visibilitychange`
   commits one tick per elapsed second, so throttled background tabs and locked
-  screens catch up. It returns **`snapshot`** and session actions.
+  screens catch up. It returns **`snapshot`**, **`sessionStatistics`**, and
+  session actions.
   **`WorkoutRunner`**
   passes **`sessionStatistics`** into **`WorkoutRunnerSessionProvider`**;
   **`useWorkoutRunnerSession()`**

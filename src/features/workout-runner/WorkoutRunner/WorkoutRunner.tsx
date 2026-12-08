@@ -7,7 +7,6 @@ import {
   useActiveWorkout,
   useIntensityEditMode,
   useScreenWakeLock,
-  useSessionStatistics,
   useWorkoutAnalytics,
   useWorkoutIntensity,
   useWorkoutSession,
@@ -21,17 +20,14 @@ export function WorkoutRunner(): ReactElement {
   const workout = useActiveWorkout();
   const intensityState = useWorkoutIntensity(workout);
   const { intensity } = intensityState;
-  const { sessionStatistics, ...statisticsActions } = useSessionStatistics(
-    workout,
-    intensity,
-  );
   const {
     snapshot,
+    sessionStatistics,
     restartSession: baseRestartSession,
     goToNextSet: baseGoToNextSet,
     goToPreviousSet: baseGoToPreviousSet,
     ...actions
-  } = useWorkoutSession(workout, statisticsActions);
+  } = useWorkoutSession(workout, intensity);
   const analyticsActions = useWorkoutAnalytics({
     workout,
     workoutKey,
