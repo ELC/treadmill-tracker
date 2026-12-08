@@ -398,6 +398,25 @@
   --space-workout-editor-set-separator-after: var(--space-4);
   --space-workout-editor-metric-gap: var(--space-3);
 
+  --font-size-feedback-sent-emoji: 5.5rem;
+  --color-feedback-action-text: hsl(var(--hue-neutral) 0% 100%);
+  --color-feedback-send-disabled-bg: color-mix(
+    in srgb,
+    var(--color-accent) 45%,
+    var(--color-surface)
+  );
+  --color-feedback-send-disabled-text: color-mix(
+    in srgb,
+    var(--color-feedback-action-text) 55%,
+    var(--color-feedback-send-disabled-bg)
+  );
+  --size-feedback-text-min-lines: 5lh;
+  /* `lh` resolves on the textarea; border-box needs its padding and border added back */
+  --size-feedback-text-min-block: calc(
+    var(--size-feedback-text-min-lines) + 2 * var(--space-2) + 2 *
+      var(--border-width-divider)
+  );
+
   --space-paused-letter-gap: 0.1875rem;
   --space-current-panel: var(--space-phi-sm);
 

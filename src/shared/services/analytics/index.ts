@@ -4,6 +4,8 @@ export {
   type AnalyticsEventName as AnalyticsEventNameValue,
   type AnalyticsEventParams,
   type AnalyticsScalarParam,
+  type FeedbackSubmitErrorParams,
+  type FeedbackSubmitParams,
   type IntensityChangeParams,
   type PageViewParams,
   type WorkoutAbandonParams,

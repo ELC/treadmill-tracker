@@ -43,5 +43,9 @@ test.describe("App shell", () => {
       "href",
       "/settings",
     );
+    await expect(page.getByTestId("home-feedback")).toHaveAttribute(
+      "href",
+      "/feedback",
+    );
   });
 });

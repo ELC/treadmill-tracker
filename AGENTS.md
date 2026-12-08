@@ -6,8 +6,8 @@ choices, lint rules, or conventions, update this file in the same change.**
 ## Project
 
 - React + TypeScript SPA (Vite). **React Router** with a thin app shell (`/`) and
-  self-contained **features** under `src/features/` (`workout-runner`,
-  `workout-editor`, `settings`). Each feature registers routes and home rows via
+ self-contained **features** under `src/features/` (`workout-runner`,
+ `workout-editor`, `settings`, `feedback`). Each feature registers routes and home rows via
   `AppFeature` in [`src/features/index.tsx`](src/features/index.tsx). Workout data
   flows through `@shared/data` hooks only (`useWorkoutList`, `useWorkout`,
   `useSaveWorkout`, `useDeleteWorkout`, `useSettings`). **Settings**
@@ -27,11 +27,24 @@ choices, lint rules, or conventions, update this file in the same change.**
   off clears the queue. SPA **`page_view`** on route changes; runner
   **`useWorkoutAnalytics`** emits `workout_start`, `workout_restart`,
   `workout_complete`, `workout_abandon`, `workout_pause`, `workout_resume`,
-  `workout_set_view` (on set changes; `transition_kind` `timer` or `manual` with
-  `manual_direction` `next` / `previous`), and `intensity_change` (one per Step).
+ `workout_set_view` (on set changes; `transition_kind` `timer` or `manual` with
+ `manual_direction` `next` / `previous`), and `intensity_change` (one per Step).
+ Feedback emits `feedback_submit` / `feedback_submit_error` with only
+ `has_contact` (never the text or email).
   Workout names in events are sanitized
-  (trim, collapse whitespace, lowercase, 100-char cap) via
-  `sanitizeWorkoutName` in `@shared/services`. **PWA** via `vite-plugin-pwa`
+ (trim, collapse whitespace, lowercase, 100-char cap) via
+ `sanitizeWorkoutName` in `@shared/services`. **Feedback** lives at
+ `/feedback`: an app-styled form POSTs (`fetch`, `mode: "no-cors"`) to the
+ Google Form "Treadmill Tracker Feedback" `/formResponse`; form ID and
+ `entry.*` IDs are hardcoded in `src/features/feedback/feedbackForm.ts`
+ (re-read them from the form if its questions change). The response is
+ opaque, so success means "left the device"; only network failures surface.
+ Send is disabled offline; nothing is queued. A successful send
+ `replace`-navigates to **`/feedback/thanks?contact=provided|omitted`**
+ (emoji differs by contact; missing/unknown → `omitted`), so browser back
+ skips the sent form. The optional contact field is an
+ email input because the Google Form validates it as email and silently drops
+ non-emails. E2E specs must intercept `formResponse` (see `FeedbackView`). **PWA** via `vite-plugin-pwa`
   (web manifest, service worker, installable on mobile). Do not intercept
   `beforeinstallprompt` with `preventDefault`—that suppresses the browser’s
   native install UI. Regenerate derived icons from `public/icon-source.png` with

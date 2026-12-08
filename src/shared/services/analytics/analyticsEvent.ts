@@ -10,6 +10,8 @@ export const AnalyticsEventName = {
   WorkoutResume: "workout_resume",
   IntensityChange: "intensity_change",
   WorkoutSetView: "workout_set_view",
+  FeedbackSubmit: "feedback_submit",
+  FeedbackSubmitError: "feedback_submit_error",
 } as const;
 
 export type AnalyticsEventName =
@@ -62,6 +64,12 @@ export type PageViewParams = {
   page_location: string;
 };
 
+export type FeedbackSubmitParams = {
+  has_contact: boolean;
+};
+
+export type FeedbackSubmitErrorParams = FeedbackSubmitParams;
+
 export type { WorkoutSetViewParams } from "./workoutSetViewTransition.js";
 
 export type AnalyticsEventInput =
@@ -79,4 +87,12 @@ export type AnalyticsEventInput =
   | {
       name: typeof AnalyticsEventName.WorkoutSetView;
       params: WorkoutSetViewParams;
+    }
+  | {
+      name: typeof AnalyticsEventName.FeedbackSubmit;
+      params: FeedbackSubmitParams;
+    }
+  | {
+      name: typeof AnalyticsEventName.FeedbackSubmitError;
+      params: FeedbackSubmitErrorParams;
     };

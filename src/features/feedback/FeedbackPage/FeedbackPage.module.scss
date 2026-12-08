@@ -1,0 +1,38 @@
+@use "../../../shared/styles/shell-back-control" as shell;
+
+.feedback-view {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-self: stretch;
+  min-block-size: var(--space-0);
+  inline-size: min(var(--size-full-percent), var(--size-content-max));
+
+  &__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    justify-items: stretch;
+    min-block-size: var(--size-shell-back-target);
+  }
+
+  &__back {
+    @include shell.shell-back-overlay;
+  }
+
+  &__title {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-rows: auto;
+    place-items: center;
+    justify-self: stretch;
+    margin: var(--space-0);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+    text-align: center;
+    text-wrap: balance;
+  }
+}
