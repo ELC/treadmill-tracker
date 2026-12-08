@@ -1,44 +1,29 @@
 import {
   createContext,
-  useCallback,
   useContext,
-  useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactElement,
   type ReactNode,
 } from "react";
 
 import type { Workout, WorkoutId } from "../models/index.js";
-import type { WorkoutCatalogKey } from "../data/workoutCatalog.js";
+import { WorkoutCatalogKeys, type WorkoutCatalogKey } from "../data/workoutCatalog.js";
 import {
-  workoutLibraryController,
+  workoutLibrary,
   WorkoutListSources,
+  type StartWorkoutOption,
+  type WorkoutLibrarySnapshot,
   type WorkoutListEntry,
-} from "../library/workoutLibrary.js";
-import { startWorkoutOptions, type StartWorkoutOption } from "../library/startWorkoutOptions.js";
+} from "../library/index.js";
 
-type WorkoutDataContextValue = {
-  listOptions: readonly StartWorkoutOption[];
-  revision: number;
-  savedWorkouts: readonly Workout[];
-  resolveByKey: (
-    key: string | null,
-  ) => { workout: Workout; key: string } | null;
-  defaultRunWorkoutKey: () => WorkoutCatalogKey;
-  saveWorkout: (workout: Workout) => void;
-  deleteWorkout: (workoutId: WorkoutId) => void;
-  createEmptyWorkout: () => Workout;
-  isCatalogWorkoutKey: (key: string) => key is WorkoutCatalogKey;
-};
+const WorkoutDataContext = createContext<WorkoutLibrarySnapshot | null>(null);
 
-const WorkoutDataContext = createContext<WorkoutDataContextValue | null>(null);
-
-function useWorkoutDataContext(): WorkoutDataContextValue {
-  const value = useContext(WorkoutDataContext);
-  if (!value) {
+function useLibrarySnapshot(): WorkoutLibrarySnapshot {
+  const snapshot = useContext(WorkoutDataContext);
+  if (!snapshot) {
     throw new Error("Workout data hooks require WorkoutDataProvider");
   }
-  return value;
+  return snapshot;
 }
 
 export function WorkoutDataProvider({
@@ -46,68 +31,12 @@ export function WorkoutDataProvider({
 }: {
   children: ReactNode;
 }): ReactElement {
-  const [savedWorkouts, setSavedWorkouts] = useState<readonly Workout[]>(() =>
-    workoutLibraryController.loadSnapshot().savedWorkouts,
+  const snapshot = useSyncExternalStore(
+    workoutLibrary.subscribe,
+    workoutLibrary.snapshot,
   );
-  const [revision, setRevision] = useState(0);
-
-  const bump = useCallback((nextSaved: readonly Workout[]) => {
-    setSavedWorkouts(nextSaved);
-    setRevision((value) => value + 1);
-  }, []);
-
-  const saveWorkout = useCallback(
-    (workout: Workout) => {
-      const next = workoutLibraryController.upsertSavedWorkout(
-        savedWorkouts,
-        workout,
-      );
-      bump(next);
-    },
-    [bump, savedWorkouts],
-  );
-
-  const deleteWorkout = useCallback(
-    (workoutId: WorkoutId) => {
-      const next = workoutLibraryController.deleteSavedWorkout(
-        savedWorkouts,
-        workoutId,
-      );
-      bump(next);
-    },
-    [bump, savedWorkouts],
-  );
-
-  const value = useMemo((): WorkoutDataContextValue => {
-    const listOptions = startWorkoutOptions(savedWorkouts);
-    return {
-      listOptions,
-      revision,
-      savedWorkouts,
-      resolveByKey: (key) => {
-        if (key === null || key === "") {
-          return null;
-        }
-        const workout = workoutLibraryController.resolveWorkoutByKey(
-          key,
-          savedWorkouts,
-        );
-        if (!workout) {
-          return null;
-        }
-        return { workout, key };
-      },
-      defaultRunWorkoutKey: () => workoutLibraryController.defaultRunWorkoutKey(),
-      saveWorkout,
-      deleteWorkout,
-      createEmptyWorkout: () => workoutLibraryController.createEmptySavedWorkout(),
-      isCatalogWorkoutKey: (key) =>
-        workoutLibraryController.isCatalogWorkoutKey(key),
-    };
-  }, [deleteWorkout, revision, saveWorkout, savedWorkouts]);
-
   return (
-    <WorkoutDataContext.Provider value={value}>
+    <WorkoutDataContext.Provider value={snapshot}>
       {children}
     </WorkoutDataContext.Provider>
   );
@@ -117,50 +46,44 @@ export function useWorkoutList(): {
   options: readonly StartWorkoutOption[];
   revision: number;
 } {
-  const { listOptions, revision } = useWorkoutDataContext();
-  return { options: listOptions, revision };
+  const { startOptions, revision } = useLibrarySnapshot();
+  return { options: startOptions, revision };
 }
 
 export function useWorkout(queryKey: string | null): {
   workout: Workout;
   resolvedKey: string;
 } {
-  const ctx = useWorkoutDataContext();
-  const resolved = ctx.resolveByKey(queryKey);
-  if (resolved) {
-    return { workout: resolved.workout, resolvedKey: resolved.key };
+  const snapshot = useLibrarySnapshot();
+  const workout = snapshot.resolve(queryKey);
+  if (workout && queryKey !== null) {
+    return { workout, resolvedKey: queryKey };
   }
-  const fallbackKey = ctx.defaultRunWorkoutKey();
-  const fallback = ctx.resolveByKey(fallbackKey);
+  const fallback = snapshot.resolve(WorkoutCatalogKeys.Default);
   if (!fallback) {
     throw new Error("Default workout must exist in catalog");
   }
-  return { workout: fallback.workout, resolvedKey: fallback.key };
+  return { workout: fallback, resolvedKey: WorkoutCatalogKeys.Default };
 }
 
 export function useSaveWorkout(): (workout: Workout) => void {
-  return useWorkoutDataContext().saveWorkout;
+  return workoutLibrary.save;
 }
 
 export function useDeleteWorkout(): (workoutId: WorkoutId) => void {
-  return useWorkoutDataContext().deleteWorkout;
+  return workoutLibrary.delete;
 }
 
 export function useCreateEmptyWorkout(): () => Workout {
-  return useWorkoutDataContext().createEmptyWorkout;
+  return workoutLibrary.createEmptyWorkout;
 }
 
 export function useWorkoutByKey(key: string | null | undefined): Workout | null {
-  const ctx = useWorkoutDataContext();
-  if (key === null || key === undefined || key === "") {
-    return null;
-  }
-  const resolved = ctx.resolveByKey(key);
-  return resolved?.workout ?? null;
+  return useLibrarySnapshot().resolve(key);
 }
 
 export function useIsCatalogWorkoutKey(): (key: string) => key is WorkoutCatalogKey {
-  return useWorkoutDataContext().isCatalogWorkoutKey;
+  return workoutLibrary.isCatalogWorkoutKey;
 }
 
 export { WorkoutListSources, type WorkoutListEntry, type StartWorkoutOption };

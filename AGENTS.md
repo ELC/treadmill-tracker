@@ -338,8 +338,12 @@ it in `custom-rules.js`, and document it here.
  **`App`** routes via **`AppRoutes`**; the runner lives at **`/run`**. Workout
  selection uses **`useActiveWorkout`** (`?workout=` + catalog and
  **`localStorage`** saved workouts via **`WorkoutDataProvider`**).
- **`workoutLibrary.ts`** exposes **`workoutLibraryController`** (catalog/saved
- list entries, resolve by key, CRUD) backed by **`workoutStorageController`**.
+ **`workoutLibrary.ts`** exposes the **`workoutLibrary`** store: it loads saved
+ workouts once from a **`WorkoutCollectionStorage`** (`workoutStorageController`
+ in the app) and owns an immutable **`WorkoutLibrarySnapshot`** (saved workouts,
+ **`revision`**, start options, **`resolve(key)`**). **`save`** / **`delete`**
+ persist, replace the snapshot, and notify subscribers;
+ **`WorkoutDataProvider`** only subscribes (`useSyncExternalStore`).
  Planning CRUD is basic (name + ordered sets); editing a catalog workout saves a
  copy with a new id.
 - **Workout storage:** `localStorage["treadmill-tracker-workouts"]` holds

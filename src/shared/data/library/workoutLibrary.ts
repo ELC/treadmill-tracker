@@ -1,5 +1,4 @@
 import {
-  WorkoutCatalogKeys,
   WORKOUT_CATALOG,
   workoutCatalogKeyFromString,
   workoutFromCatalogKey,
@@ -44,126 +43,119 @@ export class WorkoutListEntry {
     this.setCount = setCount;
     this.source = source;
   }
-
-  startWorkoutOption(savedWorkouts: readonly Workout[]): StartWorkoutOption | null {
-    const workout = workoutLibraryController.resolveWorkoutByKey(
-      this.key,
-      savedWorkouts,
-    );
-    if (!workout) {
-      return null;
-    }
-    return { entry: this, workout };
-  }
 }
 
-export type WorkoutLibrarySnapshot = {
-  savedWorkouts: readonly Workout[];
-  revision: number;
+function startWorkoutOption(
+  key: string,
+  workout: Workout,
+  source: WorkoutListSource,
+): StartWorkoutOption {
+  return {
+    entry: new WorkoutListEntry(key, workout.name, workout.sets.length, source),
+    workout,
+  };
+}
+
+export type WorkoutCollectionStorage = {
+  load(): Workout[];
+  save(workouts: readonly Workout[]): void;
 };
 
-export class WorkoutLibraryController {
-  loadSnapshot(): WorkoutLibrarySnapshot {
-    const savedWorkouts = workoutStorageController.load();
-    return { savedWorkouts, revision: 0 };
-  }
+/** Immutable; every save or delete replaces it with the next revision. */
+export class WorkoutLibrarySnapshot {
+  readonly savedWorkouts: readonly Workout[];
+  readonly revision: number;
+  readonly startOptions: readonly StartWorkoutOption[];
 
-  catalogListEntries(): WorkoutListEntry[] {
-    return [...WORKOUT_CATALOG.entries()].map(
-      ([key, workout]) =>
-        new WorkoutListEntry(
-          key,
-          workout.name,
-          workout.sets.length,
-          WorkoutListSources.Catalog,
-        ),
-    );
-  }
-
-  savedListEntries(savedWorkouts: readonly Workout[]): WorkoutListEntry[] {
-    return savedWorkouts.map(
-      (workout) =>
-        new WorkoutListEntry(
-          workout.id,
-          workout.name,
-          workout.sets.length,
-          WorkoutListSources.Saved,
-        ),
-    );
-  }
-
-  startListEntries(savedWorkouts: readonly Workout[]): WorkoutListEntry[] {
-    return [
-      ...this.catalogListEntries(),
-      ...this.savedListEntries(savedWorkouts),
+  constructor(savedWorkouts: readonly Workout[], revision: number) {
+    this.savedWorkouts = savedWorkouts;
+    this.revision = revision;
+    this.startOptions = [
+      ...[...WORKOUT_CATALOG.entries()].map(([key, workout]) =>
+        startWorkoutOption(key, workout, WorkoutListSources.Catalog),
+      ),
+      ...savedWorkouts.map((workout) =>
+        startWorkoutOption(workout.id, workout, WorkoutListSources.Saved),
+      ),
     ];
   }
 
-  resolveWorkoutByKey(
-    key: string | null,
-    savedWorkouts: readonly Workout[],
-  ): Workout | null {
-    if (key === null || key === "") {
+  /** Catalog key or saved workout id. */
+  resolve(key: string | null | undefined): Workout | null {
+    if (key === null || key === undefined || key === "") {
       return null;
     }
     const catalogKey = workoutCatalogKeyFromString(key);
     if (catalogKey !== null) {
       return workoutFromCatalogKey(catalogKey);
     }
-    for (const workout of savedWorkouts) {
-      if (workout.id === key) {
-        return workout;
-      }
+    return this.savedWorkouts.find((workout) => workout.id === key) ?? null;
+  }
+}
+
+export class WorkoutLibrary {
+  private readonly storage: WorkoutCollectionStorage;
+  private readonly listeners = new Set<() => void>();
+  private current: WorkoutLibrarySnapshot | null = null;
+
+  constructor(storage: WorkoutCollectionStorage) {
+    this.storage = storage;
+  }
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  /** Loads from storage on first read; stable until the next save or delete. */
+  readonly snapshot = (): WorkoutLibrarySnapshot => {
+    this.current ??= new WorkoutLibrarySnapshot(this.storage.load(), 0);
+    return this.current;
+  };
+
+  /** Replaces the saved workout with the same **`id`** in place, or appends it. */
+  readonly save = (workout: Workout): void => {
+    const saved = [...this.snapshot().savedWorkouts];
+    const existingIndex = saved.findIndex((item) => item.id === workout.id);
+    if (existingIndex === -1) {
+      saved.push(workout);
+    } else {
+      saved[existingIndex] = workout;
     }
-    return null;
-  }
+    this.commit(saved);
+  };
 
-  isCatalogWorkoutKey(key: string): key is WorkoutCatalogKey {
-    return workoutCatalogKeyFromString(key) !== null;
-  }
+  readonly delete = (workoutId: WorkoutId): void => {
+    this.commit(
+      this.snapshot().savedWorkouts.filter((workout) => workout.id !== workoutId),
+    );
+  };
 
-  createEmptySavedWorkout(): Workout {
-    const name = randomWorkoutName();
-    return new Workout(
-      name,
+  readonly createEmptyWorkout = (): Workout =>
+    new Workout(
+      randomWorkoutName(),
       [
         new WorkoutSet("Warm up", 60, 3.5, 1),
         new WorkoutSet("Cool down", 60, 3.5, 0),
       ],
       newWorkoutId(),
     );
-  }
 
-  /** Replaces the saved workout with the same **`id`** in place, or appends it. */
-  upsertSavedWorkout(
-    savedWorkouts: readonly Workout[],
-    workout: Workout,
-  ): Workout[] {
-    const existingIndex = savedWorkouts.findIndex(
-      (item) => item.id === workout.id,
+  readonly isCatalogWorkoutKey = (key: string): key is WorkoutCatalogKey =>
+    workoutCatalogKeyFromString(key) !== null;
+
+  private commit(savedWorkouts: readonly Workout[]): void {
+    this.storage.save(savedWorkouts);
+    this.current = new WorkoutLibrarySnapshot(
+      savedWorkouts,
+      this.snapshot().revision + 1,
     );
-    const next = [...savedWorkouts];
-    if (existingIndex === -1) {
-      next.push(workout);
-    } else {
-      next[existingIndex] = workout;
+    for (const listener of this.listeners) {
+      listener();
     }
-    workoutStorageController.save(next);
-    return next;
-  }
-
-  deleteSavedWorkout(
-    savedWorkouts: readonly Workout[],
-    workoutId: WorkoutId,
-  ): Workout[] {
-    const remaining = savedWorkouts.filter((workout) => workout.id !== workoutId);
-    workoutStorageController.save(remaining);
-    return remaining;
-  }
-
-  defaultRunWorkoutKey(): WorkoutCatalogKey {
-    return WorkoutCatalogKeys.Default;
   }
 }
 
-export const workoutLibraryController = new WorkoutLibraryController();
+export const workoutLibrary = new WorkoutLibrary(workoutStorageController);
