@@ -14,6 +14,21 @@ import {
   type WorkoutSessionState,
 } from "../models/index.js";
 
+/** What produced a {@link WorkoutSession} from its predecessor. */
+export const WorkoutSessionChange = {
+  Started: "started",
+  Ticked: "ticked",
+  Paused: "paused",
+  Resumed: "resumed",
+  MovedToNextSet: "moved-to-next-set",
+  MovedToPreviousSet: "moved-to-previous-set",
+  ReturnedFromCompletion: "returned-from-completion",
+  Restarted: "restarted",
+} as const;
+
+export type WorkoutSessionChange =
+  (typeof WorkoutSessionChange)[keyof typeof WorkoutSessionChange];
+
 /**
  * One **Workout session**: timeline state plus this run's statistics, moved
  * together so credits always match the state they describe. Every action
@@ -23,22 +38,33 @@ export class WorkoutSession {
   readonly workout: Workout;
   readonly state: WorkoutSessionState;
   readonly statistics: SessionRunStatistics;
+  readonly change: WorkoutSessionChange;
 
   private constructor(
     workout: Workout,
     state: WorkoutSessionState,
     statistics: SessionRunStatistics,
+    change: WorkoutSessionChange,
   ) {
     this.workout = workout;
     this.state = state;
     this.statistics = statistics;
+    this.change = change;
   }
 
   static start(workout: Workout): WorkoutSession {
+    return WorkoutSession.fresh(workout, WorkoutSessionChange.Started);
+  }
+
+  private static fresh(
+    workout: Workout,
+    change: WorkoutSessionChange,
+  ): WorkoutSession {
     return new WorkoutSession(
       workout,
       StartedWorkoutSessionState.fromWorkout(workout),
       SessionRunStatistics.forWorkout(workout),
+      change,
     );
   }
 
@@ -60,7 +86,11 @@ export class WorkoutSession {
       this.workout.setAt(state.currentSetIndex),
     );
     const statistics = this.statistics.withElapsedSecond(activeSet);
-    return this.moveTo(state.tick(this.workout), statistics);
+    return this.moveTo(
+      state.tick(this.workout),
+      statistics,
+      WorkoutSessionChange.Ticked,
+    );
   }
 
   pause(): WorkoutSession {
@@ -68,7 +98,11 @@ export class WorkoutSession {
     if (!(state instanceof RunningWorkoutSessionStateBase)) {
       return this;
     }
-    return this.moveTo(state.pause(), this.statistics);
+    return this.moveTo(
+      state.pause(),
+      this.statistics,
+      WorkoutSessionChange.Paused,
+    );
   }
 
   resume(): WorkoutSession {
@@ -76,7 +110,11 @@ export class WorkoutSession {
     if (!(state instanceof PausedWorkoutSessionStateBase)) {
       return this;
     }
-    return this.moveTo(state.resume(), this.statistics);
+    return this.moveTo(
+      state.resume(),
+      this.statistics,
+      WorkoutSessionChange.Resumed,
+    );
   }
 
   goToNextSet(): WorkoutSession {
@@ -87,7 +125,11 @@ export class WorkoutSession {
     if (!hasUpcoming(state)) {
       return this;
     }
-    return this.moveTo(state.goToUpcoming(this.workout), this.statistics);
+    return this.moveTo(
+      state.goToUpcoming(this.workout),
+      this.statistics,
+      WorkoutSessionChange.MovedToNextSet,
+    );
   }
 
   goToPreviousSet(): WorkoutSession {
@@ -98,7 +140,11 @@ export class WorkoutSession {
     if (!hasPrevious(state)) {
       return this;
     }
-    return this.moveTo(state.goToPrevious(this.workout), this.statistics);
+    return this.moveTo(
+      state.goToPrevious(this.workout),
+      this.statistics,
+      WorkoutSessionChange.MovedToPreviousSet,
+    );
   }
 
   backFromCompletion(): WorkoutSession {
@@ -108,22 +154,25 @@ export class WorkoutSession {
     return this.moveTo(
       LastPausedWorkoutSessionState.fromWorkout(this.workout),
       this.statistics,
+      WorkoutSessionChange.ReturnedFromCompletion,
     );
   }
 
   /** A restart begins a new **Workout session** with empty statistics. */
   restart(): WorkoutSession {
-    return WorkoutSession.start(this.workout);
+    return WorkoutSession.fresh(this.workout, WorkoutSessionChange.Restarted);
   }
 
   private moveTo(
     next: WorkoutSessionState,
     statistics: SessionRunStatistics,
+    change: WorkoutSessionChange,
   ): WorkoutSession {
     return new WorkoutSession(
       this.workout,
       next,
       statistics.recordTransition(this.state, next),
+      change,
     );
   }
 }

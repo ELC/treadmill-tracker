@@ -20,28 +20,9 @@ export function WorkoutRunner(): ReactElement {
   const workout = useActiveWorkout();
   const intensityState = useWorkoutIntensity(workout);
   const { intensity } = intensityState;
-  const {
-    snapshot,
-    sessionStatistics,
-    restartSession: baseRestartSession,
-    goToNextSet: baseGoToNextSet,
-    goToPreviousSet: baseGoToPreviousSet,
-    ...actions
-  } = useWorkoutSession(workout, intensity);
-  const analyticsActions = useWorkoutAnalytics({
-    workout,
-    workoutKey,
-    snapshot,
-    intensity,
-    sessionStatistics,
-    goToNextSet: baseGoToNextSet,
-    goToPreviousSet: baseGoToPreviousSet,
-    restartSession: baseRestartSession,
-  });
-  const sessionActions = {
-    ...actions,
-    ...analyticsActions,
-  };
+  const { session, snapshot, sessionStatistics, ...sessionActions } =
+    useWorkoutSession(workout, intensity);
+  useWorkoutAnalytics({ workout, workoutKey, session, intensity });
   const { intensityEditTimeout, keepScreenAwake } = useSettings();
   const editModeState = useIntensityEditMode(snapshot, intensityEditTimeout);
   const displaySnapshot = snapshot.withIntensity(intensity);

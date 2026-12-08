@@ -29,6 +29,10 @@ choices, lint rules, or conventions, update this file in the same change.**
   `workout_complete`, `workout_abandon`, `workout_pause`, `workout_resume`,
  `workout_set_view` (on set changes; `transition_kind` `timer` or `manual` with
  `manual_direction` `next` / `previous`), and `intensity_change` (one per Step).
+ Session events come from the pure **`workoutSessionAnalyticsEvents(prior, next)`**
+ (`workout-runner/session/workoutSessionAnalytics.ts`), keyed on
+ **`WorkoutSession.change`**; the hook only watches the session, it never wraps
+ actions. A restart sends `workout_restart` and no `workout_set_view`.
  Feedback emits `feedback_submit` / `feedback_submit_error` with only
  `has_contact` (never the text or email).
   Workout names in events are sanitized

@@ -77,6 +77,47 @@ test.describe("Workout session analytics", () => {
     expect(timerViews.at(-1)?.set_index).toBe(2);
   });
 
+  test("restart reports workout_restart without a set view", async ({
+    device,
+    workoutRunner,
+    analytics,
+  }) => {
+    await device.installClock();
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default);
+    await workoutRunner.waitUntilReady();
+    for (let step = 0; step < 4; step += 1) {
+      await workoutRunner.next();
+    }
+    await device.fastForwardClock("00:20");
+    await expect.poll(() => workoutRunner.isComplete()).toBe(true);
+    const setViewsBeforeRestart = await analytics.eventCount("workout_set_view");
+
+    await workoutRunner.restart();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Warm up");
+    await expect.poll(() => analytics.eventCount("workout_restart")).toBe(1);
+    const setViewsAfterRestart = await analytics.eventCount("workout_set_view");
+    expect(setViewsAfterRestart).toBe(setViewsBeforeRestart);
+  });
+
+  test("emits intensity_change once per Step, not on set changes", async ({
+    workoutRunner,
+    analytics,
+  }) => {
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default);
+    await workoutRunner.waitUntilReady();
+    const changesAtStart = await analytics.eventCount("intensity_change");
+    expect(changesAtStart).toBe(0);
+
+    await workoutRunner.toggleIntensityEdit();
+    await workoutRunner.increaseSpeedIntensity();
+    await expect.poll(() => analytics.eventCount("intensity_change")).toBe(1);
+
+    await workoutRunner.next();
+    await expect.poll(() => workoutRunner.currentSetName()).toBe("Interval 1");
+    const changesAfterNext = await analytics.eventCount("intensity_change");
+    expect(changesAfterNext).toBe(1);
+  });
+
   test("emits workout_abandon when leaving the runner", async ({
     device,
     workoutRunner,

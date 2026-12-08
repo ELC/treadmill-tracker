@@ -18,10 +18,12 @@ export {
   getScreenWakeLock,
 } from "@shared/services";
 export type {
+  AnalyticsEventInput,
   ScreenWakeLock,
   WakeLockSentinel,
   WorkoutAnalyticsSource,
   WorkoutEventBaseInput,
+  WorkoutEventBaseParams,
   WorkoutSetViewParams,
   WorkoutSetViewTransition,
 } from "@shared/services";

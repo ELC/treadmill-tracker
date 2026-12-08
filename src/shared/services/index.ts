@@ -13,6 +13,7 @@ export {
   workoutSetViewParams,
   type WorkoutAnalyticsSource,
   type WorkoutEventBaseInput,
+  type WorkoutEventBaseParams,
   type AnalyticsEventInput,
   type AnalyticsEventParams,
   type AnalyticsTransport,

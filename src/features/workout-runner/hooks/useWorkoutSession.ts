@@ -22,6 +22,7 @@ const MS_PER_SECOND = 1000;
 const TIMER_POLL_MS = 250;
 
 export type UseWorkoutSessionState = {
+  session: WorkoutSession;
   snapshot: WorkoutSessionSnapshot;
   sessionStatistics: SessionRunStatistics;
 };
@@ -106,6 +107,7 @@ export function useWorkoutSession(
   }, []);
 
   return {
+    session,
     snapshot,
     sessionStatistics: session.statistics,
     pause,
