@@ -57,6 +57,57 @@ test.describe("Workout intensity", () => {
     expect(runPath).not.toMatch(/Intensity=/);
   });
 
+  test("hand-typed intensity past the limits shrinks to this workout's max", async ({
+    device,
+    workoutRunner,
+  }) => {
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default, {
+      speedIntensity: 999,
+      inclineIntensity: 999,
+    });
+    await workoutRunner.waitUntilReady();
+
+    await expect.poll(() => workoutRunner.speedIntensityLabel()).toBe("+49");
+    await expect.poll(() => workoutRunner.inclineIntensityLabel()).toBe("+20");
+    await expect.poll(() => device.path()).toMatch(/speedIntensity=49(?:&|$)/);
+    await expect.poll(() => device.path()).toMatch(/inclineIntensity=20(?:&|$)/);
+    await expect.poll(() => workoutRunner.currentSpeed()).toBe("9.9");
+
+    await workoutRunner.toggleIntensityEdit();
+    await workoutRunner.decreaseSpeedIntensity();
+    await workoutRunner.toggleIntensityEdit();
+    await expect.poll(() => workoutRunner.speedIntensityLabel()).toBe("+48");
+    await expect.poll(() => device.path()).toMatch(/speedIntensity=48(?:&|$)/);
+  });
+
+  test("hand-typed negative intensity shrinks to this workout's min", async ({
+    device,
+    workoutRunner,
+  }) => {
+    await workoutRunner.openWorkout(WorkoutCatalogKeys.Default, {
+      speedIntensity: -999,
+      inclineIntensity: -999,
+    });
+    await workoutRunner.waitUntilReady();
+
+    await expect.poll(() => workoutRunner.speedIntensityLabel()).toBe("-89");
+    await expect.poll(() => workoutRunner.inclineIntensityLabel()).toBe("-3");
+    await expect.poll(() => device.path()).toMatch(/speedIntensity=-89(?:&|$)/);
+    await expect.poll(() => device.path()).toMatch(/inclineIntensity=-3(?:&|$)/);
+  });
+
+  test("intensity is normalized when the workout param is also missing", async ({
+    device,
+    workoutRunner,
+  }) => {
+    await workoutRunner.openWithSearch("speedIntensity=999");
+    await workoutRunner.waitUntilReady();
+
+    await expect.poll(() => device.path()).toMatch(/workout=default/);
+    await expect.poll(() => device.path()).toMatch(/speedIntensity=49(?:&|$)/);
+    await expect.poll(() => workoutRunner.speedIntensityLabel()).toBe("+49");
+  });
+
   test("runner edit mode adjusts speed only without pausing", async ({
     workoutRunner,
   }) => {

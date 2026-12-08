@@ -30,8 +30,9 @@ test.describe("Workout session analytics", () => {
 
     await workoutRunner.toggleIntensityEdit();
     await workoutRunner.increaseInclineIntensity();
-    const intensityChangeCount = await analytics.eventCount("intensity_change");
-    expect(intensityChangeCount).toBeGreaterThanOrEqual(1);
+    await expect
+      .poll(() => analytics.eventCount("intensity_change"))
+      .toBeGreaterThanOrEqual(1);
 
     await device.fastForwardClock("00:03");
     await expect

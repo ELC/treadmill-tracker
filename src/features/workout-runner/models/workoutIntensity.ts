@@ -3,9 +3,26 @@ import {
   clampWorkoutSpeedKmh,
   INTENSITY_INCLINE_STEP_PERCENT,
   INTENSITY_SPEED_STEP_KMH,
+  WORKOUT_INCLINE_PERCENT_MAX,
+  WORKOUT_INCLINE_PERCENT_MIN,
+  WORKOUT_SPEED_KMH_MAX,
+  WORKOUT_SPEED_KMH_MIN,
   Workout,
   WorkoutSet,
 } from "@shared/data";
+
+/** Beyond these, every set is pinned to a limit whatever its baseline. */
+const MAX_SPEED_STEPS = Math.round(
+  (WORKOUT_SPEED_KMH_MAX - WORKOUT_SPEED_KMH_MIN) / INTENSITY_SPEED_STEP_KMH,
+);
+const MAX_INCLINE_STEPS = Math.round(
+  (WORKOUT_INCLINE_PERCENT_MAX - WORKOUT_INCLINE_PERCENT_MIN) /
+    INTENSITY_INCLINE_STEP_PERCENT,
+);
+
+function capSteps(steps: number, maxSteps: number): number {
+  return Math.max(-maxSteps, Math.min(maxSteps, steps));
+}
 
 export const IntensityDirection = {
   Up: "up",
@@ -57,6 +74,45 @@ export class WorkoutIntensity {
       set.inclinePercent + this.inclineSteps * INTENSITY_INCLINE_STEP_PERCENT,
     );
     return new WorkoutSet(set.name, set.durationSeconds, speed, incline);
+  }
+
+  /** Smallest Step counts that display the same as `this` for `workout`. */
+  normalizedFor(workout: Workout): WorkoutIntensity {
+    let speedSteps = capSteps(this.speedSteps, MAX_SPEED_STEPS);
+    const target = new WorkoutIntensity(speedSteps, this.inclineSteps);
+    while (speedSteps !== 0) {
+      const towardZero = speedSteps - Math.sign(speedSteps);
+      const candidate = new WorkoutIntensity(towardZero, this.inclineSteps);
+      if (WorkoutIntensity.speedDiffersForWorkout(target, candidate, workout)) {
+        break;
+      }
+      speedSteps = towardZero;
+    }
+
+    let inclineSteps = capSteps(this.inclineSteps, MAX_INCLINE_STEPS);
+    const inclineTarget = new WorkoutIntensity(speedSteps, inclineSteps);
+    while (inclineSteps !== 0) {
+      const towardZero = inclineSteps - Math.sign(inclineSteps);
+      const candidate = new WorkoutIntensity(speedSteps, towardZero);
+      if (
+        WorkoutIntensity.inclineDiffersForWorkout(
+          inclineTarget,
+          candidate,
+          workout,
+        )
+      ) {
+        break;
+      }
+      inclineSteps = towardZero;
+    }
+
+    if (
+      speedSteps === this.speedSteps &&
+      inclineSteps === this.inclineSteps
+    ) {
+      return this;
+    }
+    return new WorkoutIntensity(speedSteps, inclineSteps);
   }
 
   applyTo(workout: Workout): Workout {

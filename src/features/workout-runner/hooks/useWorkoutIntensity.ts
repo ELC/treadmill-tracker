@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import {
@@ -45,12 +45,17 @@ function useIntensityControls(
   );
 }
 
+/** Steps beyond what the workout can show are normalized, and the URL rewritten to match. */
 export function useUrlWorkoutIntensity(
   workout: Workout,
 ): WorkoutIntensityControls {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { speedSteps, inclineSteps } = readIntensityFromSearchParams(searchParams);
+  const requested = readIntensityFromSearchParams(searchParams);
+  const { speedSteps, inclineSteps } = requested.normalizedFor(workout);
+  const urlNeedsRewrite =
+    speedSteps !== requested.speedSteps ||
+    inclineSteps !== requested.inclineSteps;
   const intensity = useMemo(
     () => WorkoutIntensity.of(speedSteps, inclineSteps),
     [inclineSteps, speedSteps],
@@ -65,6 +70,12 @@ export function useUrlWorkoutIntensity(
     },
     [setSearchParams],
   );
+
+  useEffect(() => {
+    if (urlNeedsRewrite) {
+      setIntensity(intensity);
+    }
+  }, [intensity, setIntensity, urlNeedsRewrite]);
 
   return useIntensityControls(workout, intensity, setIntensity);
 }

@@ -356,7 +356,10 @@ it in `custom-rules.js`, and document it here.
   **`IntensityMetric`** `speed`, `incline`, or `combined`. Screens get
   **`WorkoutIntensityControls`** (`intensity`, `step`, `canStep`) from one hook
   core with two backings: **`useUrlWorkoutIntensity`** (runner, URL params) and
-  **`useLocalWorkoutIntensity`** (each start card, in memory). The URL codec
+  **`useLocalWorkoutIntensity`** (each start card, in memory). The runner
+  passes URL Steps through **`WorkoutIntensity.normalizedFor(workout)`** (the
+  smallest counts that display the same, so a hand-typed `=999` becomes the
+  workout's real max) and rewrites the URL to match. The URL codec
   (`lib/intensityUrlParams.ts`: read, write, **`runPathWithIntensity`**) deals in
   **`WorkoutIntensity`** values. **`WorkoutSessionSnapshot.withIntensity`**
   drives UI; **`WorkoutSession.tick(intensity)`** credits elapsed seconds at the

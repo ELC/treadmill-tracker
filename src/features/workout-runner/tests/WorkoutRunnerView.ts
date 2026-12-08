@@ -49,6 +49,10 @@ export class WorkoutRunnerView implements ComponentHandle {
     await this.page.goto(`/run?${query.toString()}`);
   }
 
+  async openWithSearch(search: string): Promise<void> {
+    await this.page.goto(`/run?${search}`);
+  }
+
   async waitUntilReady(): Promise<void> {
     await this.root.waitFor({ state: "visible" });
   }
@@ -281,6 +285,10 @@ export class WorkoutRunnerView implements ComponentHandle {
     await this.byId("set-panel-current-speed-up").click();
   }
 
+  async decreaseSpeedIntensity(): Promise<void> {
+    await this.byId("set-panel-current-speed-down").click();
+  }
+
   async increaseInclineIntensity(): Promise<void> {
     await this.byId("set-panel-current-incline-up").click();
   }
@@ -291,5 +299,9 @@ export class WorkoutRunnerView implements ComponentHandle {
 
   async speedIntensityLabel(): Promise<string | null> {
     return this.textOrNull(this.byId("set-panel-current-speed-intensity"));
+  }
+
+  async inclineIntensityLabel(): Promise<string | null> {
+    return this.textOrNull(this.byId("set-panel-current-incline-intensity"));
   }
 }
