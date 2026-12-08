@@ -32,6 +32,31 @@ test.describe("Workout intensity", () => {
     await expect.poll(() => workoutRunner.currentIncline()).toContain("1%");
   });
 
+  test("start page intensity belongs to one workout card", async ({
+    device,
+    workoutStart,
+    workoutRunner,
+  }) => {
+    await workoutStart.open();
+    await workoutStart.waitUntilReady();
+
+    await workoutStart.increaseIntensity(WorkoutCatalogKeys.InclineLadder60);
+    await expect
+      .poll(() =>
+        workoutStart.speedIntensityLabel(WorkoutCatalogKeys.InclineLadder60),
+      )
+      .toBe("+1");
+    const defaultHasLabels = await workoutStart.hasIntensityLabels(
+      WorkoutCatalogKeys.Default,
+    );
+    expect(defaultHasLabels).toBe(false);
+
+    await workoutStart.startWorkout(WorkoutCatalogKeys.Default);
+    await workoutRunner.waitUntilReady();
+    const runPath = device.path();
+    expect(runPath).not.toMatch(/Intensity=/);
+  });
+
   test("runner edit mode adjusts speed only without pausing", async ({
     workoutRunner,
   }) => {

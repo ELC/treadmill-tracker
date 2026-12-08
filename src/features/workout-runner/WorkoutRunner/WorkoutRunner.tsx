@@ -7,8 +7,8 @@ import {
   useActiveWorkout,
   useIntensityEditMode,
   useScreenWakeLock,
+  useUrlWorkoutIntensity,
   useWorkoutAnalytics,
-  useWorkoutIntensity,
   useWorkoutSession,
 } from "../hooks/index.js";
 import { WorkoutRunnerBody } from "./WorkoutRunnerBody.js";
@@ -18,8 +18,8 @@ export function WorkoutRunner(): ReactElement {
   const [searchParams] = useSearchParams();
   const workoutKey = searchParams.get("workout") ?? "";
   const workout = useActiveWorkout();
-  const intensityState = useWorkoutIntensity(workout);
-  const { intensity } = intensityState;
+  const intensityControls = useUrlWorkoutIntensity(workout);
+  const { intensity } = intensityControls;
   const { session, snapshot, sessionStatistics, ...sessionActions } =
     useWorkoutSession(workout, intensity);
   useWorkoutAnalytics({ workout, workoutKey, session, intensity });
@@ -43,7 +43,7 @@ export function WorkoutRunner(): ReactElement {
         workout={workout}
         sessionStatistics={sessionStatistics}
         actions={sessionActions}
-        intensityState={intensityState}
+        intensityControls={intensityControls}
         editModeState={editModeState}
       />
     </>

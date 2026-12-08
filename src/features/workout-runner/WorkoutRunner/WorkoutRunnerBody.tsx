@@ -4,7 +4,7 @@ import { useRef, type ReactElement } from "react";
 import {
   useWorkoutRunnerSessionControls,
   type UseIntensityEditModeReturn,
-  type UseWorkoutIntensityReturn,
+  type WorkoutIntensityControls,
   type WorkoutSessionActions,
 } from "../hooks/index.js";
 import { WorkoutRunnerIntensityProvider } from "./WorkoutRunnerIntensityContext.js";
@@ -24,7 +24,7 @@ type WorkoutRunnerBodyProps = {
   workout: Workout;
   sessionStatistics: SessionRunStatistics;
   actions: WorkoutSessionActions;
-  intensityState: UseWorkoutIntensityReturn;
+  intensityControls: WorkoutIntensityControls;
   editModeState: UseIntensityEditModeReturn;
 };
 
@@ -34,24 +34,22 @@ export function WorkoutRunnerBody({
   workout,
   sessionStatistics,
   actions,
-  intensityState,
+  intensityControls,
   editModeState,
 }: WorkoutRunnerBodyProps): ReactElement {
   const gestureSurfaceRef = useRef<HTMLDivElement>(null);
   useWorkoutRunnerSessionControls(
     gestureSurfaceRef,
-    workout,
     snapshot,
     actions,
-    intensityState,
+    intensityControls,
     editModeState,
   );
 
   return (
     <WorkoutRunnerSessionProvider sessionStatistics={sessionStatistics}>
       <WorkoutRunnerIntensityProvider
-        workout={workout}
-        intensityState={intensityState}
+        intensityControls={intensityControls}
         editModeState={editModeState}
       >
         <div

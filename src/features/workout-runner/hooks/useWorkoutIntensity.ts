@@ -1,35 +1,56 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import {
-  appendIntensityToSearchParams,
   readIntensityFromSearchParams,
+  withIntensitySearchParams,
 } from "../lib/intensityUrlParams.js";
 import {
-  IntensityDirection,
   WorkoutIntensity,
+  type IntensityDirection,
+  type IntensityMetric,
   type Workout,
 } from "../models/index.js";
 
-export type WorkoutIntensityActions = {
-  setIntensity: (intensity: WorkoutIntensity) => void;
-  stepSpeed: (direction: IntensityDirection) => void;
-  stepIncline: (direction: IntensityDirection) => void;
-  stepCombined: (direction: IntensityDirection) => void;
-};
-
-export type UseWorkoutIntensityReturn = WorkoutIntensityActions & {
+export type WorkoutIntensityControls = {
   intensity: WorkoutIntensity;
+  step: (metric: IntensityMetric, direction: IntensityDirection) => void;
+  canStep: (metric: IntensityMetric, direction: IntensityDirection) => boolean;
 };
 
-export function useWorkoutIntensity(workout: Workout): UseWorkoutIntensityReturn {
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const { speedSteps, inclineSteps } = useMemo(
-    () => readIntensityFromSearchParams(searchParams),
-    [searchParams],
+function useIntensityControls(
+  workout: Workout,
+  intensity: WorkoutIntensity,
+  setIntensity: (next: WorkoutIntensity) => void,
+): WorkoutIntensityControls {
+  const step = useCallback(
+    (metric: IntensityMetric, direction: IntensityDirection) => {
+      const next = intensity.withStep(metric, direction, workout);
+      if (next !== intensity) {
+        setIntensity(next);
+      }
+    },
+    [intensity, setIntensity, workout],
   );
 
+  const canStep = useCallback(
+    (metric: IntensityMetric, direction: IntensityDirection) =>
+      intensity.canStep(metric, direction, workout),
+    [intensity, workout],
+  );
+
+  return useMemo(
+    () => ({ intensity, step, canStep }),
+    [canStep, intensity, step],
+  );
+}
+
+export function useUrlWorkoutIntensity(
+  workout: Workout,
+): WorkoutIntensityControls {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const { speedSteps, inclineSteps } = readIntensityFromSearchParams(searchParams);
   const intensity = useMemo(
     () => WorkoutIntensity.of(speedSteps, inclineSteps),
     [inclineSteps, speedSteps],
@@ -37,42 +58,20 @@ export function useWorkoutIntensity(workout: Workout): UseWorkoutIntensityReturn
 
   const setIntensity = useCallback(
     (next: WorkoutIntensity) => {
-      const nextParams = appendIntensityToSearchParams(
-        searchParams,
-        next.speedSteps,
-        next.inclineSteps,
+      setSearchParams(
+        (current) => withIntensitySearchParams(current, next),
+        { replace: true },
       );
-      setSearchParams(nextParams, { replace: true });
     },
-    [searchParams, setSearchParams],
+    [setSearchParams],
   );
 
-  const stepSpeed = useCallback(
-    (direction: IntensityDirection) => {
-      setIntensity(intensity.withSpeedStep(direction, workout));
-    },
-    [intensity, setIntensity, workout],
-  );
+  return useIntensityControls(workout, intensity, setIntensity);
+}
 
-  const stepIncline = useCallback(
-    (direction: IntensityDirection) => {
-      setIntensity(intensity.withInclineStep(direction, workout));
-    },
-    [intensity, setIntensity, workout],
-  );
-
-  const stepCombined = useCallback(
-    (direction: IntensityDirection) => {
-      setIntensity(intensity.withCombinedStep(direction, workout));
-    },
-    [intensity, setIntensity, workout],
-  );
-
-  return {
-    intensity,
-    setIntensity,
-    stepSpeed,
-    stepIncline,
-    stepCombined,
-  };
+export function useLocalWorkoutIntensity(
+  workout: Workout,
+): WorkoutIntensityControls {
+  const [intensity, setIntensity] = useState(() => WorkoutIntensity.none());
+  return useIntensityControls(workout, intensity, setIntensity);
 }

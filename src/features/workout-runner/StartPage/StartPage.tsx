@@ -1,52 +1,22 @@
-import { useCallback, useState, type ReactElement } from "react";
+import { type ReactElement } from "react";
 import { Link } from "react-router-dom";
 
 import styles from "./StartPage.module.scss";
 
-import { useWorkoutList, type Workout } from "@shared/data";
+import { useWorkoutList } from "@shared/data";
 
 import { WorkoutStartListItem } from "./WorkoutStartListItem/WorkoutStartListItem.js";
-import {
-  IntensityDirection,
-  WorkoutIntensity,
-} from "../models/index.js";
 import { SHELL_NAV_CHEVRON_ICON } from "../shellNavIcon.js";
 
 export function StartPage(): ReactElement {
   const { options, revision } = useWorkoutList();
-  const [intensityByKey, setIntensityByKey] = useState(
-    () => new Map<string, WorkoutIntensity>(),
-  );
 
-  const stepIntensityForCard = useCallback(
-    (workoutKey: string, workout: Workout, direction: IntensityDirection) => {
-      setIntensityByKey((prior) => {
-        const current = prior.get(workoutKey) ?? WorkoutIntensity.none();
-        const next = current.withCombinedStep(direction, workout);
-        if (next === current) {
-          return prior;
-        }
-        const updated = new Map(prior);
-        updated.set(workoutKey, next);
-        return updated;
-      });
-    },
-    [],
-  );
-
-  const workoutListItems = options.map((option) => {
-    const intensity =
-      intensityByKey.get(option.entry.key) ?? WorkoutIntensity.none();
-
-    return (
-      <WorkoutStartListItem
-        key={`${option.entry.source}-${option.entry.key}-${String(revision)}`}
-        option={option}
-        intensity={intensity}
-        onIntensityStep={stepIntensityForCard}
-      />
-    );
-  });
+  const workoutListItems = options.map((option) => (
+    <WorkoutStartListItem
+      key={`${option.entry.source}-${option.entry.key}-${String(revision)}`}
+      option={option}
+    />
+  ));
 
   const workoutList = (
     <ul className={styles.workoutStartList}>{workoutListItems}</ul>

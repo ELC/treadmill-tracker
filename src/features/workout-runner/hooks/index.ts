@@ -7,11 +7,11 @@ export type {
 export { useWorkoutRunnerSessionControls } from "./useWorkoutRunnerSessionControls.js";
 export type { WorkoutSessionActions } from "./workoutSessionActions.js";
 export { useSetTransitionHighlight } from "./useSetTransitionHighlight.js";
-export { useWorkoutIntensity } from "./useWorkoutIntensity.js";
-export type {
-  UseWorkoutIntensityReturn,
-  WorkoutIntensityActions,
+export {
+  useLocalWorkoutIntensity,
+  useUrlWorkoutIntensity,
 } from "./useWorkoutIntensity.js";
+export type { WorkoutIntensityControls } from "./useWorkoutIntensity.js";
 export { IntensityEditMode } from "./intensityEditModeTypes.js";
 export { useIntensityEditMode } from "./useIntensityEditMode.js";
 export type { UseIntensityEditModeReturn } from "./useIntensityEditMode.js";

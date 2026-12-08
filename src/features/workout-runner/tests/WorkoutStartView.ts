@@ -46,6 +46,10 @@ export class WorkoutStartView implements ComponentHandle {
     return this.item(workoutKey, "incline-intensity").textContent();
   }
 
+  async hasIntensityLabels(workoutKey: string): Promise<boolean> {
+    return this.item(workoutKey, "speed-intensity").isVisible();
+  }
+
   async startWorkout(workoutKey: string): Promise<void> {
     await this.root.getByTestId(`workout-start-item-${workoutKey}`).click();
     await this.page.waitForURL(

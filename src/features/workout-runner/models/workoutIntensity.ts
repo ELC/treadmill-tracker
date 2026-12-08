@@ -15,6 +15,15 @@ export const IntensityDirection = {
 export type IntensityDirection =
   (typeof IntensityDirection)[keyof typeof IntensityDirection];
 
+export const IntensityMetric = {
+  Speed: "speed",
+  Incline: "incline",
+  Combined: "combined",
+} as const;
+
+export type IntensityMetric =
+  (typeof IntensityMetric)[keyof typeof IntensityMetric];
+
 /** Whole steps added to every set's baseline speed and incline. */
 export class WorkoutIntensity {
   private static readonly zero = new WorkoutIntensity(0, 0);
@@ -55,7 +64,30 @@ export class WorkoutIntensity {
     return new Workout(workout.name, sets, workout.id);
   }
 
-  withSpeedStep(
+  /** One Step on `metric`, or `this` when no set's displayed value would change. */
+  withStep(
+    metric: IntensityMetric,
+    direction: IntensityDirection,
+    workout: Workout,
+  ): WorkoutIntensity {
+    if (metric === IntensityMetric.Speed) {
+      return this.withSpeedStep(direction, workout);
+    }
+    if (metric === IntensityMetric.Incline) {
+      return this.withInclineStep(direction, workout);
+    }
+    return this.withCombinedStep(direction, workout);
+  }
+
+  canStep(
+    metric: IntensityMetric,
+    direction: IntensityDirection,
+    workout: Workout,
+  ): boolean {
+    return this.withStep(metric, direction, workout) !== this;
+  }
+
+  private withSpeedStep(
     direction: IntensityDirection,
     workout: Workout,
   ): WorkoutIntensity {
@@ -67,7 +99,7 @@ export class WorkoutIntensity {
     return candidate;
   }
 
-  withInclineStep(
+  private withInclineStep(
     direction: IntensityDirection,
     workout: Workout,
   ): WorkoutIntensity {
@@ -79,7 +111,7 @@ export class WorkoutIntensity {
     return candidate;
   }
 
-  withCombinedStep(
+  private withCombinedStep(
     direction: IntensityDirection,
     workout: Workout,
   ): WorkoutIntensity {
@@ -98,18 +130,6 @@ export class WorkoutIntensity {
       return this;
     }
     return new WorkoutIntensity(nextSpeed, nextIncline);
-  }
-
-  canStepSpeed(direction: IntensityDirection, workout: Workout): boolean {
-    return this.withSpeedStep(direction, workout) !== this;
-  }
-
-  canStepIncline(direction: IntensityDirection, workout: Workout): boolean {
-    return this.withInclineStep(direction, workout) !== this;
-  }
-
-  canStepCombined(direction: IntensityDirection, workout: Workout): boolean {
-    return this.withCombinedStep(direction, workout) !== this;
   }
 
   private static speedDiffersForWorkout(

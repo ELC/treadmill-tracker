@@ -323,7 +323,7 @@ it in `custom-rules.js`, and document it here.
   **`history.replaceState`** so **`?workout=`** is always present. Optional
   **`speedIntensity`** and **`inclineIntensity`** query params carry runner
   **Intensity** (see `GLOSSARY.md`). **`WorkoutRunner`** calls **`useActiveWorkout`**,
-  **`useWorkoutIntensity`**, and **`useWorkoutSession(workout, intensity)`**;
+  **`useUrlWorkoutIntensity`**, and **`useWorkoutSession(workout, intensity)`**;
   **`useIntensityEditMode`**
   governs pencil edit UI (idle timeout from **`intensityEditTimeout`** in settings).
 - **Data layer:** import workout types and catalog via **`@shared/data`**;
@@ -351,7 +351,14 @@ it in `custom-rules.js`, and document it here.
 - **Intensity:** **`WorkoutIntensity`** (`models/workoutIntensity.ts`) applies
   whole steps to every set's baseline without mutating stored workouts. Each metric
   checks its own limits (speed/incline caps in `workoutMetricLimits.ts`). A step
-  applies only if at least one set's displayed value changes. **`WorkoutSessionSnapshot.withIntensity`**
+  applies only if at least one set's displayed value changes:
+  **`withStep(metric, direction, workout)`** / **`canStep(...)`** with
+  **`IntensityMetric`** `speed`, `incline`, or `combined`. Screens get
+  **`WorkoutIntensityControls`** (`intensity`, `step`, `canStep`) from one hook
+  core with two backings: **`useUrlWorkoutIntensity`** (runner, URL params) and
+  **`useLocalWorkoutIntensity`** (each start card, in memory). The URL codec
+  (`lib/intensityUrlParams.ts`: read, write, **`runPathWithIntensity`**) deals in
+  **`WorkoutIntensity`** values. **`WorkoutSessionSnapshot.withIntensity`**
   drives UI; **`WorkoutSession.tick(intensity)`** credits elapsed seconds at the
   intensity-adjusted speed/incline of the active set.
 - **Screen wake lock:** When **`keepScreenAwake`** is on (default), **`useScreenWakeLock`**

@@ -5,12 +5,13 @@ import { IntensityStepper } from "../IntensityStepper/IntensityStepper.js";
 import { IntensityStepperSize } from "../IntensityStepper/intensityStepperSize.js";
 import {
   IntensityDirection,
+  IntensityMetric,
   WorkoutSessionStatus,
 } from "../models/index.js";
 import { useWorkoutRunnerIntensity } from "../WorkoutRunner/WorkoutRunnerIntensityContext.js";
 
 type SetPanelIntensityAccessoryProps = {
-  metric: "speed" | "incline";
+  metric: typeof IntensityMetric.Speed | typeof IntensityMetric.Incline;
   sessionStatus: string;
 };
 
@@ -28,41 +29,25 @@ export function SetPanelIntensityAccessory({
   metric,
   sessionStatus,
 }: SetPanelIntensityAccessoryProps): ReactElement | null {
-  const {
-    stepSpeed,
-    stepIncline,
-    canIncreaseSpeed,
-    canDecreaseSpeed,
-    canIncreaseIncline,
-    canDecreaseIncline,
-    editMode,
-    onIntensityStep,
-  } = useWorkoutRunnerIntensity();
+  const { step, canStep, editMode, onIntensityStep } =
+    useWorkoutRunnerIntensity();
 
   if (sessionStatus === WorkoutSessionStatus.Finished) {
     return null;
   }
 
-  const isSpeed = metric === "speed";
+  const isSpeed = metric === IntensityMetric.Speed;
   const stepperPrefix = isSpeed
     ? "set-panel-current-speed"
     : "set-panel-current-incline";
   const isEditing = editMode.isEditing;
 
   const increase = (): void => {
-    if (isSpeed) {
-      stepSpeed(IntensityDirection.Up);
-    } else {
-      stepIncline(IntensityDirection.Up);
-    }
+    step(metric, IntensityDirection.Up);
     onIntensityStep();
   };
   const decrease = (): void => {
-    if (isSpeed) {
-      stepSpeed(IntensityDirection.Down);
-    } else {
-      stepIncline(IntensityDirection.Down);
-    }
+    step(metric, IntensityDirection.Down);
     onIntensityStep();
   };
 
@@ -75,8 +60,8 @@ export function SetPanelIntensityAccessory({
         <IntensityStepper
           size={IntensityStepperSize.Compact}
           testIdPrefix={stepperPrefix}
-          canIncrease={isSpeed ? canIncreaseSpeed : canIncreaseIncline}
-          canDecrease={isSpeed ? canDecreaseSpeed : canDecreaseIncline}
+          canIncrease={canStep(metric, IntensityDirection.Up)}
+          canDecrease={canStep(metric, IntensityDirection.Down)}
           onIncrease={increase}
           onDecrease={decrease}
           increaseAriaLabel={

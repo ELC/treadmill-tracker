@@ -12,6 +12,7 @@ export {
 export { parseWorkoutSessionSnapshot } from "./parseWorkoutSessionSnapshot.js";
 export {
   IntensityDirection,
+  IntensityMetric,
   WorkoutIntensity,
 } from "./workoutIntensity.js";
 export {

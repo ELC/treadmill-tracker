@@ -1,7 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-import type { Workout } from "@shared/data";
-
 import {
   workoutRunnerInvokePauseToggle,
   workoutRunnerInvokeNext,
@@ -9,9 +7,9 @@ import {
   workoutRunnerSessionIsControllable,
 } from "../lib/workoutRunnerSessionControl.js";
 import type { WorkoutSessionSnapshot } from "../models/index.js";
-import { IntensityDirection } from "../models/index.js";
+import { IntensityDirection, IntensityMetric } from "../models/index.js";
 import type { UseIntensityEditModeReturn } from "./useIntensityEditMode.js";
-import type { UseWorkoutIntensityReturn } from "./useWorkoutIntensity.js";
+import type { WorkoutIntensityControls } from "./useWorkoutIntensity.js";
 import type { WorkoutSessionActions } from "./workoutSessionActions.js";
 
 const DOUBLE_TAP_MAX_INTERVAL_MS = 300;
@@ -46,25 +44,22 @@ function isEditableTarget(target: EventTarget | null): boolean {
 /** Keyboard (arrows, space) and double-tap pause on the runner surface — same rules as footer controls. */
 export function useWorkoutRunnerSessionControls(
   surfaceRef: RefObject<HTMLElement | null>,
-  workout: Workout,
   snapshot: WorkoutSessionSnapshot,
   actions: WorkoutSessionActions,
-  intensityState: UseWorkoutIntensityReturn,
+  intensityControls: WorkoutIntensityControls,
   editModeState: UseIntensityEditModeReturn,
 ): void {
-  const workoutRef = useRef(workout);
   const snapshotRef = useRef(snapshot);
   const actionsRef = useRef(actions);
-  const intensityRef = useRef(intensityState);
+  const intensityRef = useRef(intensityControls);
   const editModeRef = useRef(editModeState);
 
   useEffect(() => {
-    workoutRef.current = workout;
     snapshotRef.current = snapshot;
     actionsRef.current = actions;
-    intensityRef.current = intensityState;
+    intensityRef.current = intensityControls;
     editModeRef.current = editModeState;
-  }, [actions, editModeState, intensityState, snapshot, workout]);
+  }, [actions, editModeState, intensityControls, snapshot]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -81,9 +76,9 @@ export function useWorkoutRunnerSessionControls(
             event.key === "ArrowUp"
               ? IntensityDirection.Up
               : IntensityDirection.Down;
-          const { intensity, stepCombined } = intensityRef.current;
-          if (intensity.canStepCombined(direction, workoutRef.current)) {
-            stepCombined(direction);
+          const { canStep, step } = intensityRef.current;
+          if (canStep(IntensityMetric.Combined, direction)) {
+            step(IntensityMetric.Combined, direction);
             if (editModeRef.current.isEditing) {
               editModeRef.current.notifyIntensityEditActivity();
             }

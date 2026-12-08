@@ -1,7 +1,9 @@
+import { WorkoutIntensity } from "../models/index.js";
+
 const SPEED_INTENSITY_PARAM = "speedIntensity";
 const INCLINE_INTENSITY_PARAM = "inclineIntensity";
 
-export function parseIntensityUrlParam(value: string | null): number {
+function parseIntensityUrlParam(value: string | null): number {
   if (value === null || value === "") {
     return 0;
   }
@@ -12,45 +14,46 @@ export function parseIntensityUrlParam(value: string | null): number {
   return parsed;
 }
 
-export function readIntensityFromSearchParams(
-  searchParams: URLSearchParams,
-): { speedSteps: number; inclineSteps: number } {
-  return {
-    speedSteps: parseIntensityUrlParam(searchParams.get(SPEED_INTENSITY_PARAM)),
-    inclineSteps: parseIntensityUrlParam(
-      searchParams.get(INCLINE_INTENSITY_PARAM),
-    ),
-  };
+function writeIntensityUrlParam(
+  params: URLSearchParams,
+  name: string,
+  steps: number,
+): void {
+  if (steps === 0) {
+    params.delete(name);
+    return;
+  }
+  params.set(name, String(steps));
 }
 
-export function appendIntensityToSearchParams(
+/** Missing or malformed params read as zero Steps. */
+export function readIntensityFromSearchParams(
   searchParams: URLSearchParams,
-  speedSteps: number,
-  inclineSteps: number,
+): WorkoutIntensity {
+  return WorkoutIntensity.of(
+    parseIntensityUrlParam(searchParams.get(SPEED_INTENSITY_PARAM)),
+    parseIntensityUrlParam(searchParams.get(INCLINE_INTENSITY_PARAM)),
+  );
+}
+
+/** Copy of `searchParams` carrying `intensity`; zero Steps drop their param. */
+export function withIntensitySearchParams(
+  searchParams: URLSearchParams,
+  intensity: WorkoutIntensity,
 ): URLSearchParams {
   const next = new URLSearchParams(searchParams);
-  if (speedSteps === 0) {
-    next.delete(SPEED_INTENSITY_PARAM);
-  } else {
-    next.set(SPEED_INTENSITY_PARAM, String(speedSteps));
-  }
-  if (inclineSteps === 0) {
-    next.delete(INCLINE_INTENSITY_PARAM);
-  } else {
-    next.set(INCLINE_INTENSITY_PARAM, String(inclineSteps));
-  }
+  writeIntensityUrlParam(next, SPEED_INTENSITY_PARAM, intensity.speedSteps);
+  writeIntensityUrlParam(next, INCLINE_INTENSITY_PARAM, intensity.inclineSteps);
   return next;
 }
 
-export function buildRunPathWithIntensity(
+export function runPathWithIntensity(
   workoutKey: string,
-  speedSteps: number,
-  inclineSteps: number,
+  intensity: WorkoutIntensity,
 ): string {
-  const params = appendIntensityToSearchParams(
+  const params = withIntensitySearchParams(
     new URLSearchParams({ workout: workoutKey }),
-    speedSteps,
-    inclineSteps,
+    intensity,
   );
   return `/run?${params.toString()}`;
 }

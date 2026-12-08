@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, type ReactElement } from "react";
+import { memo, useMemo, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 
 import pickerStyles from "../WorkoutPickerCard/WorkoutPickerCard.module.scss";
@@ -7,51 +7,26 @@ import styles from "./WorkoutStartListItem.module.scss";
 import { WorkoutPickerCardContent } from "../WorkoutPickerCard/WorkoutPickerCardContent.js";
 import { IntensityStepper } from "../../IntensityStepper/IntensityStepper.js";
 import { IntensityStepperSize } from "../../IntensityStepper/intensityStepperSize.js";
-import { buildRunPathWithIntensity } from "../../lib/intensityUrlParams.js";
-import {
-  IntensityDirection,
-  type WorkoutIntensity,
-} from "../../models/index.js";
-import type { StartWorkoutOption, Workout } from "@shared/data";
+import { useLocalWorkoutIntensity } from "../../hooks/index.js";
+import { runPathWithIntensity } from "../../lib/intensityUrlParams.js";
+import { IntensityDirection, IntensityMetric } from "../../models/index.js";
+import type { StartWorkoutOption } from "@shared/data";
 
 type WorkoutStartListItemProps = {
   option: StartWorkoutOption;
-  intensity: WorkoutIntensity;
-  onIntensityStep: (
-    workoutKey: string,
-    workout: Workout,
-    direction: IntensityDirection,
-  ) => void;
 };
 
 function WorkoutStartListItemInner({
   option,
-  intensity,
-  onIntensityStep,
 }: WorkoutStartListItemProps): ReactElement {
   const { entry, workout } = option;
+  const { intensity, step, canStep } = useLocalWorkoutIntensity(workout);
   const adjustedWorkout = useMemo(
     () => intensity.applyTo(workout),
     [intensity, workout],
   );
-  const runPath = useMemo(
-    () =>
-      buildRunPathWithIntensity(
-        entry.key,
-        intensity.speedSteps,
-        intensity.inclineSteps,
-      ),
-    [entry.key, intensity.inclineSteps, intensity.speedSteps],
-  );
+  const runPath = runPathWithIntensity(entry.key, intensity);
   const stepperPrefix = `workout-start-item-${entry.key}-intensity`;
-
-  const increase = useCallback(() => {
-    onIntensityStep(entry.key, workout, IntensityDirection.Up);
-  }, [entry.key, onIntensityStep, workout]);
-
-  const decrease = useCallback(() => {
-    onIntensityStep(entry.key, workout, IntensityDirection.Down);
-  }, [entry.key, onIntensityStep, workout]);
 
   return (
     <li className={styles.workoutStartItem}>
@@ -70,13 +45,14 @@ function WorkoutStartListItemInner({
       <IntensityStepper
         size={IntensityStepperSize.Regular}
         testIdPrefix={stepperPrefix}
-        canIncrease={intensity.canStepCombined(IntensityDirection.Up, workout)}
-        canDecrease={intensity.canStepCombined(
-          IntensityDirection.Down,
-          workout,
-        )}
-        onIncrease={increase}
-        onDecrease={decrease}
+        canIncrease={canStep(IntensityMetric.Combined, IntensityDirection.Up)}
+        canDecrease={canStep(IntensityMetric.Combined, IntensityDirection.Down)}
+        onIncrease={() => {
+          step(IntensityMetric.Combined, IntensityDirection.Up);
+        }}
+        onDecrease={() => {
+          step(IntensityMetric.Combined, IntensityDirection.Down);
+        }}
         increaseAriaLabel="Increase workout intensity"
         decreaseAriaLabel="Decrease workout intensity"
       />
