@@ -13,9 +13,13 @@ choices, lint rules, or conventions, update this file in the same change.**
   `useSaveWorkout`, `useDeleteWorkout`, `useSettings`). **Settings**
   lives at `/settings`. App preferences (`theme`, runner blink dim/accent,
   `keepScreenAwake`, `allowAnalytics`, `intensityEditTimeout` presets) use
-  **`SettingsProvider`** / **`useSettings()`** with versioned JSON in
-  `localStorage["treadmill-tracker-settings"]` (migrates legacy
-  `treadmill-tracker-theme` once). **Analytics** (GA4 via `gtag.js`): production
+ **`SettingsProvider`** / **`useSettings()`** with versioned JSON in
+ `localStorage["treadmill-tracker-settings"]` (migrates legacy
+ `treadmill-tracker-theme` once). `useSettings()` returns only
+ **`settings`**, **`set(key, value)`**, and **`toggle(key)`** (theme and every
+ on/off preference); a new preference needs no new facade members.
+ Migration, persistence, and document attributes stay in `appSettings.ts` /
+ the provider. **Analytics** (GA4 via `gtag.js`): production
   Pages builds receive **`VITE_GA_MEASUREMENT_ID`** from the repo variable
   **`GA_MEASUREMENT_ID`** (see `.github/workflows/pages.yml`). Builds without an
   ID are inert (no script, Privacy toggle hidden). **`AnalyticsProvider`** /

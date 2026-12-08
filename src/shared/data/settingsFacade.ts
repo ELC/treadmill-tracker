@@ -1,23 +1,11 @@
 import type {
+  AppSettingKey,
   AppSettings,
-  BlinkPreference,
-  IntensityEditTimeout,
-  ThemePreference,
+  ToggleableAppSettingKey,
 } from "./appSettings.js";
 
 export type SettingsFacade = {
   settings: AppSettings;
-  theme: ThemePreference;
-  setTheme: (theme: ThemePreference) => void;
-  toggleTheme: () => void;
-  blinkDim: BlinkPreference;
-  toggleBlinkDim: () => void;
-  blinkAccent: BlinkPreference;
-  toggleBlinkAccent: () => void;
-  keepScreenAwake: BlinkPreference;
-  toggleKeepScreenAwake: () => void;
-  allowAnalytics: BlinkPreference;
-  toggleAllowAnalytics: () => void;
-  intensityEditTimeout: IntensityEditTimeout;
-  setIntensityEditTimeout: (timeout: IntensityEditTimeout) => void;
+  set: <Key extends AppSettingKey>(key: Key, value: AppSettings[Key]) => void;
+  toggle: (key: ToggleableAppSettingKey) => void;
 };

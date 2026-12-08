@@ -56,7 +56,7 @@ export function AnalyticsProvider({
 }): ReactElement {
   const measurementId = readMeasurementId();
   const available = measurementId !== undefined;
-  const { allowAnalytics } = useSettings();
+  const { allowAnalytics } = useSettings().settings;
   const analyticsAllowed = allowAnalytics === BlinkPreference.On;
 
   const dispatch = useMemo(

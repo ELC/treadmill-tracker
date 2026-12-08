@@ -191,18 +191,47 @@ export function applyAppSettingsToDocument(settings: AppSettings): void {
   root.dataset.blinkAccent = settings.blinkAccent;
 }
 
-export function toggleBlinkPreference(
-  current: BlinkPreference,
-): BlinkPreference {
+export type AppSettingKey = keyof AppSettings;
+
+const THEME_SETTING_KEY = "theme";
+
+type OnOffSettingKeys = {
+  [Key in AppSettingKey]: AppSettings[Key] extends BlinkPreference ? Key : never;
+};
+
+/** Settings with exactly two values: the theme and every on/off preference. */
+export type ToggleableAppSettingKey =
+  | OnOffSettingKeys[AppSettingKey]
+  | typeof THEME_SETTING_KEY;
+
+function toggleBlinkPreference(current: BlinkPreference): BlinkPreference {
   if (current === BlinkPreference.On) {
     return BlinkPreference.Off;
   }
   return BlinkPreference.On;
 }
 
-export function toggleThemePreference(theme: ThemePreference): ThemePreference {
+function toggleThemePreference(theme: ThemePreference): ThemePreference {
   if (theme === ThemePreference.Dark) {
     return ThemePreference.Light;
   }
   return ThemePreference.Dark;
+}
+
+export function withAppSetting<Key extends AppSettingKey>(
+  settings: AppSettings,
+  key: Key,
+  value: AppSettings[Key],
+): AppSettings {
+  return { ...settings, [key]: value };
+}
+
+export function withToggledAppSetting(
+  settings: AppSettings,
+  key: ToggleableAppSettingKey,
+): AppSettings {
+  if (key === THEME_SETTING_KEY) {
+    return { ...settings, theme: toggleThemePreference(settings.theme) };
+  }
+  return { ...settings, [key]: toggleBlinkPreference(settings[key]) };
 }

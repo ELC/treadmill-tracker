@@ -12,12 +12,12 @@ import {
 import {
   applyAppSettingsToDocument,
   readStoredAppSettings,
-  toggleBlinkPreference,
-  toggleThemePreference,
+  withAppSetting,
+  withToggledAppSetting,
   writeStoredAppSettings,
+  type AppSettingKey,
   type AppSettings,
-  type IntensityEditTimeout,
-  type ThemePreference,
+  type ToggleableAppSettingKey,
 } from "./appSettings.js";
 import type { SettingsFacade } from "./settingsFacade.js";
 
@@ -28,10 +28,12 @@ export {
   intensityEditTimeoutMs,
 } from "./appSettings.js";
 export type {
+  AppSettingKey,
   AppSettings,
   BlinkPreference as BlinkPreferenceValue,
   IntensityEditTimeout as IntensityEditTimeoutValue,
   ThemePreference as ThemePreferenceValue,
+  ToggleableAppSettingKey,
 } from "./appSettings.js";
 export type { SettingsFacade } from "./settingsFacade.js";
 
@@ -60,97 +62,23 @@ export function SettingsProvider({
     });
   }, []);
 
-  const setTheme = useCallback(
-    (theme: ThemePreference) => {
-      patchSettings((current) => ({ ...current, theme }));
+  const set = useCallback(
+    <Key extends AppSettingKey>(key: Key, value: AppSettings[Key]) => {
+      patchSettings((current) => withAppSetting(current, key, value));
     },
     [patchSettings],
   );
 
-  const toggleTheme = useCallback(() => {
-    patchSettings((current) => ({
-      ...current,
-      theme: toggleThemePreference(current.theme),
-    }));
-  }, [patchSettings]);
-
-  const toggleBlinkDim = useCallback(() => {
-    patchSettings((current) => ({
-      ...current,
-      blinkDim: toggleBlinkPreference(current.blinkDim),
-    }));
-  }, [patchSettings]);
-
-  const toggleBlinkAccent = useCallback(() => {
-    patchSettings((current) => ({
-      ...current,
-      blinkAccent: toggleBlinkPreference(current.blinkAccent),
-    }));
-  }, [patchSettings]);
-
-  const toggleKeepScreenAwake = useCallback(() => {
-    patchSettings((current) => ({
-      ...current,
-      keepScreenAwake: toggleBlinkPreference(current.keepScreenAwake),
-    }));
-  }, [patchSettings]);
-
-  const toggleAllowAnalytics = useCallback(() => {
-    patchSettings((current) => ({
-      ...current,
-      allowAnalytics: toggleBlinkPreference(current.allowAnalytics),
-    }));
-  }, [patchSettings]);
-
-  const setIntensityEditTimeout = useCallback(
-    (intensityEditTimeout: IntensityEditTimeout) => {
-      patchSettings((current) => ({ ...current, intensityEditTimeout }));
+  const toggle = useCallback(
+    (key: ToggleableAppSettingKey) => {
+      patchSettings((current) => withToggledAppSetting(current, key));
     },
     [patchSettings],
   );
-
-  const {
-    theme,
-    blinkDim,
-    blinkAccent,
-    keepScreenAwake,
-    allowAnalytics,
-    intensityEditTimeout,
-  } = settings;
 
   const value = useMemo(
-    (): SettingsFacade => ({
-      settings,
-      theme,
-      blinkDim,
-      blinkAccent,
-      keepScreenAwake,
-      allowAnalytics,
-      intensityEditTimeout,
-      setTheme,
-      toggleTheme,
-      toggleBlinkDim,
-      toggleBlinkAccent,
-      toggleKeepScreenAwake,
-      toggleAllowAnalytics,
-      setIntensityEditTimeout,
-    }),
-    [
-      allowAnalytics,
-      blinkAccent,
-      blinkDim,
-      intensityEditTimeout,
-      keepScreenAwake,
-      setIntensityEditTimeout,
-      setTheme,
-      settings,
-      theme,
-      toggleAllowAnalytics,
-      toggleBlinkAccent,
-      toggleBlinkDim,
-      toggleKeepScreenAwake,
-      toggleTheme,
-    ],
+    (): SettingsFacade => ({ settings, set, toggle }),
+    [set, settings, toggle],
   );
 
   return (

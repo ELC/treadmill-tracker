@@ -7,22 +7,25 @@ import { BlinkPreference, useSettings } from "@shared/data";
 import { SettingsSwitch } from "../SettingsSwitch/SettingsSwitch.js";
 
 export function RunnerAlertsControl(): ReactElement {
-  const { blinkDim, toggleBlinkDim, blinkAccent, toggleBlinkAccent } =
-    useSettings();
+  const { settings, toggle } = useSettings();
 
   return (
     <div className={styles.runnerAlertsControl}>
       <SettingsSwitch
         label="Dim on set change"
         testId="settings-blink-dim-toggle"
-        checked={blinkDim === BlinkPreference.On}
-        onToggle={toggleBlinkDim}
+        checked={settings.blinkDim === BlinkPreference.On}
+        onToggle={() => {
+          toggle("blinkDim");
+        }}
       />
       <SettingsSwitch
         label="Accent color on set change"
         testId="settings-blink-accent-toggle"
-        checked={blinkAccent === BlinkPreference.On}
-        onToggle={toggleBlinkAccent}
+        checked={settings.blinkAccent === BlinkPreference.On}
+        onToggle={() => {
+          toggle("blinkAccent");
+        }}
       />
     </div>
   );

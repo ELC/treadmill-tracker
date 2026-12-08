@@ -20,10 +20,10 @@ function timeoutOptionLabel(value: IntensityEditTimeout): string {
 }
 
 export function IntensityEditTimeoutControl(): ReactElement {
-  const { intensityEditTimeout, setIntensityEditTimeout } = useSettings();
+  const { settings, set } = useSettings();
 
   const optionButtons = TIMEOUT_OPTIONS.map((option) => {
-    const isSelected = intensityEditTimeout === option;
+    const isSelected = settings.intensityEditTimeout === option;
     const className = isSelected
       ? [
           styles.intensityEditTimeoutControlOption,
@@ -39,7 +39,7 @@ export function IntensityEditTimeoutControl(): ReactElement {
         data-testid={`settings-intensity-edit-timeout-${option}`}
         aria-pressed={isSelected}
         onClick={() => {
-          setIntensityEditTimeout(option);
+          set("intensityEditTimeout", option);
         }}
       >
         {timeoutOptionLabel(option)}

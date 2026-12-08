@@ -23,7 +23,7 @@ export function WorkoutRunner(): ReactElement {
   const { session, snapshot, sessionStatistics, ...sessionActions } =
     useWorkoutSession(workout, intensity);
   useWorkoutAnalytics({ workout, workoutKey, session, intensity });
-  const { intensityEditTimeout, keepScreenAwake } = useSettings();
+  const { intensityEditTimeout, keepScreenAwake } = useSettings().settings;
   const editModeState = useIntensityEditMode(snapshot, intensityEditTimeout);
   const displaySnapshot = snapshot.withIntensity(intensity);
   const wakeLockEnabled = keepScreenAwake === BlinkPreference.On;

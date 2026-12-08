@@ -5,9 +5,9 @@ import styles from "./ThemeControl.module.scss";
 import { ThemePreference, useSettings } from "@shared/data";
 
 export function ThemeControl(): ReactElement {
-  const { theme, toggleTheme } = useSettings();
+  const { settings, toggle } = useSettings();
 
-  const isDark = theme === ThemePreference.Dark;
+  const isDark = settings.theme === ThemePreference.Dark;
 
   const themeToggleAriaLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
   const themeControlIcon = isDark ? "☀" : "☾";
@@ -18,7 +18,9 @@ export function ThemeControl(): ReactElement {
       type="button"
       className={styles.themeControl}
       data-testid="settings-theme-toggle"
-      onClick={toggleTheme}
+      onClick={() => {
+        toggle("theme");
+      }}
       aria-label={themeToggleAriaLabel}
     >
       <span className={styles.themeControlIcon} aria-hidden="true">

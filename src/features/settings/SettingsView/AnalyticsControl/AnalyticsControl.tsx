@@ -8,7 +8,7 @@ import { useAnalytics } from "@shared/shell";
 import { SettingsSwitch } from "../SettingsSwitch/SettingsSwitch.js";
 
 export function AnalyticsControl(): ReactElement | null {
-  const { allowAnalytics, toggleAllowAnalytics } = useSettings();
+  const { settings, toggle } = useSettings();
   const { available } = useAnalytics();
 
   if (!available) {
@@ -20,8 +20,10 @@ export function AnalyticsControl(): ReactElement | null {
       <SettingsSwitch
         label="Allow usage analytics"
         testId="settings-allow-analytics-toggle"
-        checked={allowAnalytics === BlinkPreference.On}
-        onToggle={toggleAllowAnalytics}
+        checked={settings.allowAnalytics === BlinkPreference.On}
+        onToggle={() => {
+          toggle("allowAnalytics");
+        }}
       />
     </div>
   );
