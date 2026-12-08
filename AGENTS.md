@@ -236,7 +236,7 @@ root** `.block` selector; all structure nests under it with `&__` / `&--`.
 |------|--------|----------|
 | `treadmill-tracker/css-module-class-name` | `*.{ts,tsx}` | `className` from colocated `styles` default import |
 | `treadmill-tracker/css-module-export-key` | `*.{ts,tsx}` | `styles.*` keys match BEM exports from imported `.module.scss` |
-| `treadmill-tracker/scss-style-import` | `*.{ts,tsx}` | `.module.scss` imports only (`index.scss` on `main.tsx`) |
+| `treadmill-tracker/scss-style-import` | `*.{ts,tsx}` | `.module.scss` imports only (`index.scss` and `@fontsource/*` CSS on `main.tsx`) |
 | `treadmill-tracker/feature-boundaries` | `*.{ts,tsx}` and `**/*.scss` | App / feature / shared import boundaries |
 | `treadmill-tracker/scss-bem` | `**/*.module.scss` except `src/shared/styles/**` and `src/index.scss` | Root `.block` + `&` BEM nesting |
 | `treadmill-tracker/scss-layout` | `**/*.module.scss` except `src/index.scss` | No flex / `@media` / `@container`; grid + template on component roots and `body` |

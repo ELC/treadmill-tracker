@@ -40,6 +40,8 @@ export class GtagAnalytics implements AnalyticsTransport {
     gtagWindow.gtag =
       gtagWindow.gtag ??
       function gtag(): void {
+        // gtag.js only processes real `arguments` objects, not arrays.
+        // eslint-disable-next-line prefer-rest-params
         gtagWindow.dataLayer.push(arguments);
       };
 

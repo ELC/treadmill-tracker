@@ -3,7 +3,7 @@
 .workout-plan {
   display: grid;
   @include shell.shell-content-column;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: max-content 1fr;
   gap: var(--space-3);
   min-block-size: 0;
 

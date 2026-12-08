@@ -23,7 +23,10 @@ export const scssStyleImportRule = {
         if (typeof path !== "string" || !styleExt.test(path)) {
           return;
         }
-        if (path.endsWith(".css")) {
+        const filePosix = context.filename.replace(/\\/gu, "/");
+        const isMainEntry = filePosix.endsWith("/main.tsx");
+        const isBundledFont = isMainEntry && path.startsWith("@fontsource/");
+        if (path.endsWith(".css") && !isBundledFont) {
           context.report({
             node: node.source,
             messageId: "cssImport",
@@ -31,9 +34,10 @@ export const scssStyleImportRule = {
           });
           return;
         }
-        const filePosix = context.filename.replace(/\\/gu, "/");
-        const isGlobalEntry =
-          filePosix.endsWith("/main.tsx") && path.endsWith("/index.scss");
+        if (isBundledFont) {
+          return;
+        }
+        const isGlobalEntry = isMainEntry && path.endsWith("/index.scss");
         if (
           path.endsWith(".scss") &&
           !path.endsWith(".module.scss") &&
